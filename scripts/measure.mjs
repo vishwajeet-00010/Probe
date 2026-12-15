@@ -1,45 +1,8 @@
 // Repeatable loopback lab run against the production export.
 import { chromium } from "playwright";
-import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
-import { resolve, extname, sep } from "node:path";
-import { gzipSync } from "node:zlib";
-import { once } from "node:events";
-const root = resolve("out");
-const server = createServer(async (req, res) => {
-  try {
-    const path = decodeURIComponent(
-      new URL(req.url, "http://localhost").pathname,
-    );
-    const file = resolve(
-      root,
-      "." +
-        (path === "/" ? "/index.html" : extname(path) ? path : path + ".html"),
-    );
-    if (!file.startsWith(root + sep)) throw Error();
-    const bytes = await readFile(file);
-    const ext = extname(file);
-    const type = {
-      ".js": "text/javascript",
-      ".html": "text/html",
-      ".css": "text/css",
-      ".webp": "image/webp",
-      ".woff2": "font/woff2",
-      ".svg": "image/svg+xml",
-      ".txt": "text/plain",
-    }[ext];
-    const zip = [".js", ".css", ".html", ".txt"].includes(ext);
-    res.writeHead(200, {
-      "Content-Type": type ?? "application/octet-stream",
-      ...(zip ? { "Content-Encoding": "gzip" } : {}),
-    });
-    res.end(zip ? gzipSync(bytes) : bytes);
-  } catch {
-    res.writeHead(404);
-    res.end();
-  }
-}).listen(0, "127.0.0.1");
-await once(server, "listening");
+import { serveExport } from "./serve-export.mjs";
+const server = await serveExport();
 const browser = await chromium.launch({
   channel: "chrome",
   args: ["--enable-unsafe-swiftshader"],
@@ -78,14 +41,18 @@ try {
           window.webVitals["on" + key](
             (m) => {
               window.metrics[key] = m.value;
+              if (key === "LCP")
+                window.metrics.largest =
+                  m.entries.at(-1)?.url?.split("/").pop() ||
+                  m.entries.at(-1)?.element?.tagName;
             },
             { reportAllChanges: true },
           );
       });
     });
-    await p.goto("http://127.0.0.1:" + server.address().port);
-    await p.waitForSelector(".stage.active", { timeout: 45000 });
-    await p.waitForTimeout(1100);
+    await p.goto(server.url);
+    await p.waitForSelector(".opening", { timeout: 45000 });
+    await p.waitForTimeout(3000);
     const stats = await p.evaluate(() => {
       const list = performance
         .getEntriesByType("resource")
@@ -93,24 +60,22 @@ try {
       const size = (arr) =>
         Math.round(arr.reduce((s, r) => s + r.encodedBodySize, 0) / 1024);
       return {
+        initialLCP: window.metrics.LCP,
+        largestOnLoad: window.metrics.largest,
         domMs: Math.round(
           performance.getEntriesByType("navigation")[0]
             .domContentLoadedEventEnd,
         ),
         jsKiB: size(list.filter((r) => r.name.endsWith(".js"))),
         resourcesKiB: size(list),
-        renderer: document
-          .querySelector("canvas")
-          .getContext("webgl2")
-          .getParameter(7937),
+        initialFrames: list.filter((r) => r.name.includes("/studio/open/"))
+          .length,
       };
     });
-    await p.locator(".stage").press("ArrowRight");
-    await p.getByLabel("Reset fridge rotation").click();
     const frames = await p.evaluate(async () => {
       let n = 0;
       const start = performance.now();
-      const el = document.querySelector(".journey");
+      const el = document.querySelector(".opening");
       return new Promise((resolve) => {
         function count(t) {
           n++;
@@ -127,8 +92,19 @@ try {
         requestAnimationFrame(count);
       });
     });
+    await p.getByRole("link", { name: "Explore Probe" }).click();
+    await p.waitForTimeout(1500);
+    await p.getByRole("link", { name: "Skip sequence" }).click();
+    await p.waitForTimeout(1500);
+    await p.waitForSelector(".model.ready", { timeout: 45000 });
+    await p.getByRole("button", { name: "Lift the lid" }).click();
     await p.locator("#simulator").evaluate((e) => e.scrollIntoView());
-    await p.waitForTimeout(950);
+    await p
+      .locator(".stage")
+      .evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await p.waitForSelector(".stage.active", { timeout: 45000 });
+    await p.locator(".stage").press("ArrowRight");
+    await p.getByLabel("Reset fridge rotation").click();
     await p.getByRole("button", { name: "Dairy" }).click();
     await p.getByLabel("Storage temperature").press("ArrowRight");
     await p.waitForTimeout(1400);

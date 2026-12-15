@@ -8,6 +8,7 @@ import { motion, MotionConfig } from "motion/react";
 const menus = {
   Product: [
     ["Features", "/features"],
+    ["360° collection", "/#collection"],
     ["Storage simulator", "/#simulator"],
     ["Web & mobile", "/#showcase"],
   ],

@@ -2,9 +2,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight,
+  MonitorSmartphone,
   ArrowUpRight,
-  Check,
   Coffee,
   CookingPot,
   Croissant,
@@ -14,8 +13,7 @@ import {
   Utensils,
 } from "lucide-react";
 import { motion, MotionConfig } from "motion/react";
-import { Badge, Brand } from "../ui";
-import { History } from "../dashboard/temperature";
+import { Device } from "./art";
 const teams = [
   [
     Utensils,
@@ -120,68 +118,31 @@ export function Showcase() {
           </div>
         </div>
       </section>
-      <section className="devices probe-width" id="showcase">
-        <div>
-          <div className="kicker">Web &amp; mobile</div>
-          <h2>
-            One record.
-            <br />
-            <em>Two views.</em>
-          </h2>
-          <p>
-            Record a temperature and review its history in the web dashboard.
-            The phone illustrates a proposed capture flow for the separate
-            mobile app.
-          </p>
-          <Link prefetch={false} className="probe-action" href="/signup">
-            Get started <ArrowRight size={18} />
-          </Link>
+      <section className="devices" id="showcase">
+        <div className="section-tag">
+          <MonitorSmartphone /> The web app · Sample records
         </div>
-        <div
-          className="pair"
-          onPointerMove={(e) => {
-            if (e.pointerType !== "mouse") return;
-            const el = e.currentTarget;
-            const { top, left, width, height } = el.getBoundingClientRect();
-            el.style.setProperty(
-              "--tilt",
-              ((e.clientX - left - width / 2) / width) * 9 + "deg",
-            );
-            el.style.setProperty(
-              "--pitch",
-              ((top + height / 2 - e.clientY) / height) * 6 + "deg",
-            );
-          }}
-          onPointerLeave={(e) => {
-            e.currentTarget.style.removeProperty("--tilt");
-            e.currentTarget.style.removeProperty("--pitch");
-          }}
-        >
-          <div className="laptop">
-            <div className="flex items-center justify-between gap-4">
-              <Brand />
-              <small>Web preview</small>
-            </div>
-            <h3>Kitchen fridge</h3>
-            <History
-              points={[2, 3, 2.5, 4, 3.1, 3.2].map((value, i) => ({
-                value,
-                label: i + 8 + ":00",
-              }))}
-              min={0}
-              max={5}
-            />
-          </div>
-          <div className="phone">
-            <small>Mobile concept</small>
-            <h3>Kitchen fridge</h3>
-            <strong>3.2°C</strong>
-            <Badge status="Done" />
-            <div>
-              <Check size={15} /> Recorded
-            </div>
-          </div>
+        <h2>Your kitchen, connected.</h2>
+        <div className="hardware">
+          <Device screen="reports" />
+          <Device screen="equipment" />
+          <Device screen="dashboard" />
         </div>
+        <div className="device-links">
+          {["Reports", "Equipment", "Dashboard"].map((label) => (
+            <Link
+              key={label}
+              prefetch={false}
+              href={"/app/" + label.toLowerCase()}
+            >
+              {label} <ArrowUpRight size={17} />
+            </Link>
+          ))}
+        </div>
+        <p>
+          Real Probe web screens at three sizes. Sign in to explore your
+          workspace.
+        </p>
       </section>
     </MotionConfig>
   );

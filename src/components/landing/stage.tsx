@@ -22,7 +22,7 @@ export interface StageProps {
   warning: boolean;
   shelf: number;
 }
-class GraphicsBoundary extends Component<{
+export class GraphicsBoundary extends Component<{
   children: ReactNode;
   lost: () => void;
 }> {
@@ -51,16 +51,21 @@ export function Stage(props: StageProps) {
     enable(false);
   }, []);
   useEffect(() => {
-    const probe = document.createElement("canvas");
-    const gl = probe.getContext("webgl2");
-    const net = (
-      navigator as Navigator & { connection?: { saveData?: boolean } }
-    ).connection;
-    if (!gl || net?.saveData) return;
-    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    if (
+      (navigator as Navigator & { connection?: { saveData?: boolean } })
+        .connection?.saveData
+    )
+      return;
+    let checked = false;
     const observer = new IntersectionObserver(([entry]) => {
       show(entry.isIntersecting);
-      if (entry.isIntersecting && !failed.current) enable(true);
+      if (entry.isIntersecting && !checked && !failed.current) {
+        checked = true;
+        const gl = document.createElement("canvas").getContext("webgl2");
+        if (!gl) return;
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+        enable(true);
+      }
     });
     observer.observe(node.current!);
     return () => observer.disconnect();
@@ -104,7 +109,7 @@ export function Stage(props: StageProps) {
         src="/fridge.webp"
         alt=""
         fill
-        preload
+        loading="lazy"
         draggable={false}
         sizes="(max-width: 760px) 98vw, 48vw"
         style={{ objectFit: "contain" }}

@@ -1,14 +1,8 @@
-# Motion and rendering
+# Working on Probe motion
 
-| Interaction | Trigger and implementation | Tuning and cost |
-| --- | --- | --- |
-| Environmental depth | landing/sequence.ts listens for mouse movement and updates --dx and --dy. landing.css offsets the grid, particles, orbit and sensors. | Keep offsets small. Seventeen CSS particles drift using transforms only. |
-| Camera and rotation | The R3F Unit in three/refrigerator.tsx eases towards the rig. Drag, arrow keys and reset change the rotation in landing/stage.tsx. | The exponential interpolation uses elapsed frame time. Keep the stops within the frame. Touch pan-y retains native scrolling. |
-| Cabinet reveal | As challenges enter the viewport GSAP ScrollTrigger scrubs zoom, scan and hinged door opening. | Tune the first timeline in sequence.ts. The hinge pivots at the right edge. The scanner is two transparent planes. |
-| Workflow | CSS sticky positioning holds the visual and workflow while ScrollTrigger maps five equal progress intervals to the steps. Step buttons seek via Lenis. | Edit the steps array and interval count together. The sample alert changes the display and lighting only on step four. |
-| Simulation | Changing the food extends one shelf and refreshes the mobile locator. Temperature repaints the local canvas texture. | The cabinet, containers and instanced produce remain mounted. Each replaced display texture is disposed. |
-| Device tilt and business spotlight | Pointer offsets in landing/showcase.tsx set --tilt, --pitch and --light. A Motion transition shows the selected business. | No global hover loop. Each business has a button and a keyboard-accessible destination. |
-| UI feedback | Motion animates dropdowns, workflow explanations, press feedback and native dialog content. dashboard/temperature.tsx animates numeric changes for 240 ms. | Do not animate validation, record submission or the underlying stored value. |
-| Scroll | Lenis uses the GSAP ticker and forwards scroll updates to ScrollTrigger. R3F uses its own demand renderer. | Avoid an additional animation loop. On teardown remove ticker and event listeners, revert the scoped GSAP context and destroy Lenis. |
+Start with the [scene map](SCENE_STORYBOARD.md) and [runtime architecture](ANIMATION_ARCHITECTURE.md). Edit chapter words, art, colours and landing poses in `src/components/landing/scenes.ts`. Keep the five poses inside their chapter ranges. Change scroll timing in `sequence.ts` and mobile framing in `src/app/landing.css`.
 
-On narrow or short screens use native scrolling and explicit step buttons. Reduced motion bypasses the scroll timeline, removes drift and tilt, and applies camera changes directly. The visual uses a local WebP while the dynamic chunk loads, on missing WebGL2, on graphics failure or with data saving enabled. An IntersectionObserver gates the canvas and pauses offscreen frames. The renderer requests additional frames only for actual changes and settling. The studio uses a generated environment map with explicit cleanup. See [measured performance](PERFORMANCE_REPORT.md).
+- Keep the central subject clear of chapter controls. Check the box at 40% and 50%, then scroll back through the same frames.
+- Use the range or drag to rotate the box. Select another item with the arrows or a named button. Use Pause rotation to hold an item. The fridge uses pointer drag, arrow keys, Home and Reset.
+- Check the intro pause, chapter buttons and skip links without WebGL and with reduced motion. At narrow widths allow vertical panning while dragging horizontally.
+- Run `npm run test:local` with the local emulator pair. Run `node scripts/review.mjs` separately to inspect new screenshots under test-results. The test runner clears that directory. See [asset pipeline](ASSET_PIPELINE.md) for saved media.

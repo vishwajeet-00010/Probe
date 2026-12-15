@@ -1,6 +1,16 @@
 # Probe redesign · 15 December 2026
 
-## Implementation plan and status
+## Current public experience
+
+1. Reviewed existing routes and safeguards. Studied both reference pages on desktop and mobile. Recorded the seven scenes and assigned scroll, interaction and rendering responsibilities.
+2. Produced local stills, real web screenshots, a procedural model and 96 WebP renders. Added a separate Blender generator. Blender execution remains unverified.
+3. Implemented the introduction, continuous Safety Flip, inspection table, kitchen round, editorial journey, device group and closing composition. Retained the original owner workflows.
+4. Reviewed desktop and phone at all requested positions. Corrected doubled transform offsets, repositioned foreground art, reduced the mobile cache, improved device overlap and moved the final chapter ink into the selected state after axe found a contrast issue.
+5. An intermediate development capture repeated Temperature on mobile. Added explicit timeline, chapter and frame checks and a shared production export preview server.
+6. Video playback exposed a brightness dip between the static checkpoints. Separated the numeric light level from the shadow filter and added checks for intermediate stops.
+7. Verified the production export, unit tests and eight local browser tests. Replayed the browser recording. Performance results are in [the report](PERFORMANCE_REPORT.md). Local verification does not establish production readiness.
+
+## Previous refrigerator release
 
 1. Reviewed the static Next.js routes, UI modules, data flow, Firestore rules, shared Flutter schema, local emulators and tests. Preserve all operations, export mode and auth boundaries. Reuse the shared brand, shell, badges, range comparator and reporting paths. Stock quantities, automatic expiry tracking, sensor feeds and the separate Flutter UI are outside this repository.
 2. Completed — typography, colour tokens, responsive navigation and isolated landing modules. Installed rendering, animation, font and test dependencies. The latest axe integration requested an unavailable dependency. Installed the working 4.10.2 integration and locked its dependency tree.
@@ -23,4 +33,4 @@
 
 ## Current and pending
 
-Local demo ready. No deployment or remote push. See PROJECT_IMPLEMENTATION.md section 14 for production dependencies. A full rules denial matrix, live integrations, full device and assistive-technology testing and field performance measurements remain open. The separate Flutter app was not available for integration testing.
+The local demo remains available through the emulator launchers. Publishing source to GitHub is separate from Firebase deployment. See PROJECT_IMPLEMENTATION.md section 14 for production dependencies. A full rules denial matrix, live integrations, full device and assistive-technology testing and field performance measurements remain open. The separate Flutter app was not available for integration testing.

@@ -12,7 +12,9 @@ Firebase **Spark** plan.
 
 [Desktop preview](docs/previews/probe-desktop.jpg) · [Phone preview](docs/previews/probe-mobile.jpg)
 
-After startup, visit [the homepage](http://127.0.0.1:3000/). Drag the fridge or focus it and use the arrow keys. Scroll or select **Explore Probe** to open the door and follow the workflow. In the [simulator](http://127.0.0.1:3000/#simulator), change the category, reading, duration and alert setting. All values there are illustrative. WebGL2 is optional. The public page uses a local fallback image where necessary.
+Open [the homepage](http://127.0.0.1:3000/) and select **Explore Probe**. Scroll or jump between the five Safety Flip chapters. In the [collection](http://127.0.0.1:3000/#collection), drag the box or use its rotation slider, then lift the lid. **Skip to demo** opens a [simulated kitchen round](http://127.0.0.1:3000/#simulator) where you can try a reading, log sample checks and create a sample report. The demonstration never writes to a business workspace.
+
+[Watch the scroll demo](docs/previews/safety-flip.webm) · [Compare all chapters](SCENE_STORYBOARD.md) · [Implementation and limitations](IMPLEMENTATION_REPORT.md)
 
 ## Quick start
 
@@ -56,6 +58,8 @@ npx playwright test
 Node 22+ required. Use `npm run build` to include Windows export compatibility. Never put service account keys in the client configuration. Deployment publishes the site, rules and indexes. Confirm the target project before using it.
 
 ## Docs
+
+- [Reference study](REFERENCE_ANALYSIS.md), [creative direction](CREATIVE_DIRECTION.md), [animation architecture](ANIMATION_ARCHITECTURE.md) and [asset pipeline](ASSET_PIPELINE.md)
 
 - [Design system](DESIGN_SYSTEM.md) and [animation guide](ANIMATION_GUIDE.md)
 - [Asset licences](ASSET_LICENSES.md), [performance results](PERFORMANCE_REPORT.md) and [development progress](DEVELOPMENT_PROGRESS.md)

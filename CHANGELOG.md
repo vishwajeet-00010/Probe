@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-15 — Safety Flip
+
+- Rebuilt the public homepage around a layered introduction, five scroll chapters and an interactive 360° produce box. Added a reusable 96-frame sequence and a procedural Blender alternative.
+- Linked a simulated kitchen round to cleaning, reporting, storage, freshness and alerts. Reused the real fridge controls and added responsive captures of the web application.
+- Added skip and motion controls, mobile and landscape layouts, reverse-playback tests, visual previews and a browser recording. Authentication, Firestore, billing and operational routes are unchanged.
+
 ## 2026-12-15 — Interactive product experience
 
 - Replaced the homepage with a layered, scroll-driven refrigerator demonstration. Added a shared responsive header, revised identity, locally hosted fonts, keyboard rotation and a WebP fallback.
