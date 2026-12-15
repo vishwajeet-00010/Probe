@@ -1,14 +1,26 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
-import { Check, Clock3, TriangleAlert, X, Thermometer } from "lucide-react";
+import { Check, Clock3, TriangleAlert, X } from "lucide-react";
 export function Brand() {
   return (
     <Link href="/" className="brand" aria-label="Probe home">
-      <span className="brand-icon">
-        <Thermometer size={25} />
-      </span>
-      probe<span style={{ color: "var(--green)", marginLeft: -5 }}>.</span>
+      <svg viewBox="0 0 40 42" fill="none" aria-hidden="true">
+        <path
+          d="M36 3C27 7 5 3 3 22c-1 9 5 16 15 16C36 38 39 19 36 3Z"
+          fill="currentColor"
+        />
+        <path
+          d="M12 30 27 14m-8 9v-8m0 8h9"
+          stroke="white"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle cx="12.5" cy="29.5" r="3.3" fill="white" />
+      </svg>{" "}
+      Probe
     </Link>
   );
 }
@@ -57,6 +69,7 @@ export function Modal({
   onClose: () => void;
   drawer?: boolean;
 }) {
+  const reduced = useReducedMotion();
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -83,7 +96,14 @@ export function Modal({
           <X size={20} />
         </button>
       </div>
-      <div className="dialog-body">{children}</div>
+      <motion.div
+        initial={reduced ? false : { opacity: 0, y: 5 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.16 }}
+        className="dialog-body"
+      >
+        {children}
+      </motion.div>
     </dialog>
   );
 }

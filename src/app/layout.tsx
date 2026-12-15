@@ -3,7 +3,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   icons: { icon: "/icon.svg" },
   title: {
-    default: "Probe — Food safety, in good hands",
+    default: "Probe — Food safety, reimagined",
     template: "%s | Probe",
   },
   description:
@@ -20,6 +20,13 @@ export default function RootLayout({
         <a className="skip-link" href="#main">
           Skip to content
         </a>
+        {process.env.NODE_ENV === "development" &&
+          process.env.NEXT_PUBLIC_PROBE_EMULATORS === "true" && (
+            <p className="notice local-note" style={{ textAlign: "center" }}>
+              Local Firebase test workspace · Use sample records only. Data
+              resets when the emulators stop.
+            </p>
+          )}
         {children}
       </body>
     </html>

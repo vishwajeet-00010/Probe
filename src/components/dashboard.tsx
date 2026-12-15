@@ -13,6 +13,8 @@ import {
   Flame,
   ChevronRight,
 } from "lucide-react";
+import { Counter } from "./dashboard/temperature";
+import { Monitor } from "./dashboard/monitor";
 import { useApp } from "./app-provider";
 import { Avatar, Badge, Empty } from "./ui";
 import { CaptureForm } from "./forms";
@@ -59,7 +61,7 @@ export function Dashboard() {
           <div className="eyebrow" style={{ marginBottom: 9 }}>
             YOUR DAILY OVERVIEW
           </div>
-          <h1>A little clarity for your day.</h1>
+          <h1>Kitchen overview</h1>
           <p>
             Here’s how things are looking at{" "}
             {state.sites.find((s) => s.id === site)?.name}.
@@ -95,7 +97,7 @@ export function Dashboard() {
             <div>
               <div className="metric-title">Today’s completion</div>
               <div className="metric-value">
-                {done}
+                <Counter value={done} />
                 <span
                   style={{
                     fontSize: 17,
@@ -145,7 +147,7 @@ export function Dashboard() {
             Overdue checks
           </div>
           <div className="metric-value">
-            {overdue.length.toString().padStart(2, "0")}
+            <Counter value={overdue.length} />
           </div>
           <small>
             {overdue.length
@@ -159,7 +161,7 @@ export function Dashboard() {
             Out-of-range readings
           </div>
           <div className="metric-value">
-            {excursions.length.toString().padStart(2, "0")}
+            <Counter value={excursions.length} />
           </div>
           <small>
             {excursions.length
@@ -173,13 +175,19 @@ export function Dashboard() {
             Open issues
           </div>
           <div className="metric-value">
-            {issues.length.toString().padStart(2, "0")}
+            <Counter value={issues.length} />
           </div>
           <small>
             {issues.filter((i) => i.severity === "High").length} high priority
           </small>
         </section>
       </div>
+      <Monitor
+        key={site}
+        entries={entries}
+        now={now}
+        units={state.equipment.filter((u) => u.siteId === site)}
+      />
       <div className="dashboard-columns">
         <div className="stack">
           <section className="card">

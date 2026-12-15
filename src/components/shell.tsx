@@ -3,7 +3,7 @@ import { signOut } from "firebase/auth";
 import { clientAuth } from "@/lib/firebase/client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   LayoutDashboard,
   ClipboardList,
@@ -43,6 +43,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     pathname = usePathname(),
     router = useRouter();
   const [open, setOpen] = useState(false);
+  useEffect(() => () => document.documentElement.classList.remove("dark"), []);
   return (
     <div className="shell">
       <aside
@@ -60,7 +61,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </button>
         </div>
         <div className="workspace row">
-          <span className="avatar">GT</span>
+          <Avatar name={state.organization.name} />
           <div style={{ minWidth: 0 }}>
             <h3
               style={{

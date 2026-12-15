@@ -3,12 +3,17 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  applyActionCode,
   onAuthStateChanged,
   sendEmailVerification,
   signOut,
   type User,
 } from "firebase/auth";
-import { clientAuth, firebaseConfigured } from "@/lib/firebase/client";
+import {
+  clientAuth,
+  firebaseConfigured,
+  localFirebase,
+} from "@/lib/firebase/client";
 import {
   acceptInvitation,
   createOrganization,
@@ -93,25 +98,74 @@ export function AuthGate({
   if (session.status === "unverified")
     return (
       <Panel title="Verify your email">
-        <p>
-          We sent a verification link to <strong>{user.email}</strong>. Open it,
-          then continue.
-        </p>
+        {localFirebase ? (
+          <p>
+            Verify {user.email} using the local test inbox below. No email
+            leaves your computer.
+          </p>
+        ) : (
+          <p>
+            We sent a verification link to <strong>{user.email}</strong>. Open
+            it, then continue.
+          </p>
+        )}
         {error && <p className="error">{error}</p>}
-        <button
-          className="btn primary"
-          disabled={busy}
-          onClick={() => step(() => reload(user))}
-        >
-          I’ve verified my email
-        </button>
+        {process.env.NODE_ENV === "development" && localFirebase && (
+          <button
+            className="btn primary"
+            disabled={busy}
+            onClick={() =>
+              step(async () => {
+                const response = await fetch(
+                  "http://127.0.0.1:9099/emulator/v1/projects/demo-probe-local/oobCodes",
+                );
+                if (!response.ok)
+                  throw new Error(
+                    "Could not open the local verification inbox.",
+                  );
+                const { oobCodes } = (await response.json()) as {
+                  oobCodes: {
+                    email: string;
+                    requestType: string;
+                    oobCode: string;
+                  }[];
+                };
+                const code = oobCodes?.findLast(
+                  (c) =>
+                    c.email === user.email && c.requestType === "VERIFY_EMAIL",
+                );
+                if (!code)
+                  throw new Error(
+                    "No local verification link found. Resend the verification email and try again.",
+                  );
+                await applyActionCode(clientAuth(), code.oobCode);
+                await reload(user);
+              })
+            }
+          >
+            Verify local test account
+          </button>
+        )}
+        {!localFirebase && (
+          <button
+            className="btn primary"
+            disabled={busy}
+            onClick={() => step(() => reload(user))}
+          >
+            I’ve verified my email
+          </button>
+        )}
         <button
           className="btn"
           disabled={busy}
           onClick={() =>
             step(async () => {
               await sendEmailVerification(user);
-              setError("A new verification email is on its way.");
+              setError(
+                localFirebase
+                  ? "A new local verification link is ready."
+                  : "A new verification email is on its way.",
+              );
             })
           }
         >

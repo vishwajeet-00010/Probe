@@ -13,7 +13,7 @@ import {
   signOut,
   type User,
 } from "firebase/auth";
-import { clientAuth } from "@/lib/firebase/client";
+import { clientAuth, localFirebase } from "@/lib/firebase/client";
 import { Brand, Field } from "./ui";
 export function AuthForm({
   signup = false,
@@ -30,6 +30,10 @@ export function AuthForm({
   async function session(user: User) {
     if (!user.emailVerified) {
       await sendEmailVerification(user).catch(() => {});
+      if (localFirebase) {
+        router.push("/app/dashboard");
+        return;
+      }
       await signOut(clientAuth());
       throw new Error(
         "Verify your email first. We’ve sent you a fresh verification link.",
@@ -179,7 +183,7 @@ export function AuthForm({
                     : "Sign in"}
             </button>
           </form>
-          {!reset && (
+          {!reset && !localFirebase && (
             <>
               <div className="divider">OR CONTINUE WITH</div>
               <div className="row">

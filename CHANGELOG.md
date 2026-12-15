@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-15 — Interactive product experience
+
+- Replaced the homepage with a layered, scroll-driven refrigerator demonstration. Added a shared responsive header, revised identity, locally hosted fonts, keyboard rotation and a WebP fallback.
+- Added four food categories, an adjustable example warning band, a sample date, an interactive history plot, business scenarios and a labelled device concept. The public experience never reads private business records.
+- Added site and equipment history, date windows and recent delivery records to the dashboard. Kept original numeric readings and historical flags independent from the current chart band. Replaced the hard-coded organisation avatar.
+- Added reduced motion, adaptive rendering, GPU cleanup and compact-screen controls. Turned off speculative public route prefetch and added Windows static navigation compatibility.
+- Extended Chrome coverage with owner routes, protected redirects, simulator interactions, accessibility and fallback checks. Added a repeatable local measurement harness, previews, licence notices and implementation documentation.
+- Verified all 37 pages, 59 unit tests and seven browser tests. No production deployment, data migration or Firestore rule change.
+
+## 2026-12-15 — Local Firebase development
+
+- Added separate emulator and web launch commands for local testing without cloud credentials.
+- Connected development sign-up and verification to the Firebase Auth emulator and exercised owner setup, equipment creation and excursion logging against the Firestore rules.
+- Moved the Firestore emulator to port 8085 to avoid a local port conflict. Kept legacy demo data out of Git.
+
 ## 0.2.0 — 2026-11-17 (Firebase-only)
 
 - Removed the Next.js server: all API routes, server sessions, Firebase Admin, Stripe and the

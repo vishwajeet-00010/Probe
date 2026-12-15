@@ -26,7 +26,7 @@ Webpack is selected because Turbopack's CSS worker failed on the original Window
 ## 3. Architecture
 
 - `src/app`: pages. `/app/**` is wrapped by a client `AuthGate` (Firebase session → membership). Dynamic routes use `generateStaticParams`.
-- `src/components`: shell, forms, dashboard and `features/` modules (unchanged UI, now fed by Firestore).
+- `src/components`: shell, forms, dashboard and `features/` modules (fed by Firestore).
 - `src/lib/data.ts`: the client data layer — session resolution, signup/invite batches, real-time state, command commits, paging, CSV, reports, share links, admin search.
 - `src/lib/firestore-codec.ts`: pure Timestamp ↔ ISO conversion and the state-diff → minimal batched writes.
 - `src/services/commands.ts`: pure `applyCommand` domain logic (permissions, validation, auto-issues, audit). The client runs it on a copy of the state and commits the diff as **one atomic batch**.
@@ -104,6 +104,10 @@ There is no HTTP API. Writes are Firestore batches described in `docs/FIREBASE_S
 
 ## 12. Setup
 
+### Local test mode added 2026-12-15
+
+Run `npm run emulators` and `npm run dev:local` in separate terminals. This uses demo-probe-local on loopback, Auth 9099 and Firestore 8085. Only a development build with NEXT_PUBLIC_PROBE_EMULATORS=true uses the emulators. No live project or billing setup is needed. Data is temporary. The old .probe-data files are ignored.
+
 See README and docs/DEPLOYMENT.md.
 
 ## 13. Testing
@@ -112,7 +116,9 @@ See README and docs/DEPLOYMENT.md.
 - `tests/security.test.ts`: Firestore codec (timestamps, derived trial/timing flags, plan never trusted), command → minimal batched writes with server times, CSV formula neutralization, report and printable PDFs.
 - `tests/e2e/workflows.spec.ts`: public routes, browser PDF download, inspector rejection.
 
-**Verification (2026-11-18, after the Firebase-only conversion):** `tsc --noEmit` passed, ESLint passed, **59 unit tests passed**, the production static export built all 37 pages, and **3 Playwright tests passed** against the built `out/` site. `npm audit --omit=dev` reports 0 vulnerabilities (with the `@grpc/grpc-js` 1.14.7 override). Not yet verified: anything against a live Firebase project or the emulators. Firestore rules have **no automated emulator tests yet**; add `@firebase/rules-unit-testing` coverage for every recipe and denial path before launch.
+**Verification on 2026-12-15** — TypeScript, ESLint and 59 unit tests passed. The production static export built 37 pages. Seven Chrome tests passed against the local development server, including signup, verification, business setup, equipment creation and an out-of-range issue that survived a reload. This exercises the owner workflow against Firebase emulators. Live Firebase remains untested. Add dedicated `@firebase/rules-unit-testing` coverage for each write recipe and denial path before launch.
+
+On 2026-11-18, three browser tests passed against the built `out/` site and `npm audit --omit=dev` reported zero vulnerabilities with the `@grpc/grpc-js` 1.14.7 override.
 
 ## 14. Remaining Work
 
@@ -139,3 +145,20 @@ See README and docs/DEPLOYMENT.md.
 ## 16. How Probe Works End-to-End
 
 Owner signs up and verifies email → creates a business (atomic batch) → invites team by email → invitee signs up with that email, verifies, accepts → managers create equipment/templates → web or mobile capture writes an entry batch (with issue/notification/audit when it fails; rules enforce it) → managers document corrective action and verify → reports snapshot selected evidence → Owners create expiring `sharedReports` links → inspectors open `/inspect#token` without an account.
+
+## 17. Interactive web release · 15 December 2026
+
+The homepage runs independently of Firebase. The public simulation uses the same pure outOfRange comparison as the app. No readings, readings history, sample dates or selected foods are persisted. The starting limits match the existing equipment form and the UK [Food Standards Agency chilling guidance](https://www.food.gov.uk/safety-hygiene/chilling). An adjustable upper bound illustrates a business setting. Day 3 is an arbitrary sample use-by label. The simulated check is never a determination of freshness, legality or safety.
+
+| Files | Implementation and purpose |
+| --- | --- |
+| src/app/page.tsx, landing.css, globals.css, layout.tsx, src/styles/nav.css, public/icon.svg | Static composition, shared type and colour tokens, mobile layout, mark, simulation disclosure and development-only workspace notice. |
+| src/components/marketing.tsx, ui.tsx, landing/navigation.tsx | Shared public shell, accessible menu buttons, native dialog with Motion content transitions. Existing forms, links, routes and authentication remain available. |
+| src/components/landing/journey.tsx, sequence.ts, stage.tsx | Problem accordion and five-step workflow, GSAP ScrollTrigger camera and scan timeline, Lenis desktop scroll, Next dynamic loading, pointer and keyboard rotation, graphics error handling and poster. |
+| src/components/three/refrigerator.tsx and stock.tsx | React Three Fiber manages a demand-driven Three.js scene. Drei supplies rounded hardware and adaptive pixel ratio. Instanced produce, local studio reflections, a canvas temperature texture, pivoting glass door and movable shelves require no model requests. public/fridge.webp is the fallback. |
+| src/components/landing/simulator.tsx and showcase.tsx | Adjustable example, category-specific label notes, food business scenarios and perspective device mockups. The mobile screen is a concept. No Flutter source or screenshots are in this checkout. |
+| src/components/dashboard.tsx, dashboard/monitor.tsx, dashboard/temperature.tsx and shell.tsx | Site-specific equipment and time selectors, interactive SVG history and delivery summary. Only the existing AuthGate → AppProvider → Firestore subscription supplies private data. Current limits shade the chart. Original statuses and numeric values remain intact, including after limits change. Up to 12 points from the latest 100 loaded entries, evenly spaced in record order. Time windows use the workspace session clock. Existing full log search, reporting, inspector access and permissions remain unchanged. |
+| package.json, lockfile, next.config.ts, scripts/export-segments.mjs, scripts/measure.mjs | Install graphics, typography and tests. Hide dev indicator. Postbuild copies Windows nested Next 16.4.6 navigation segments to the flattened paths requested by browsers. The measurement script serves a local gzip export. |
+| tests/e2e/landing.spec.ts, emulators.spec.ts and playwright.local.config.ts | Chrome journey, alert boundary, keyboard controls, forced fallback, reduced motion, accessibility scan, small viewports, owner and anonymous workflows, authenticated page smoke checks. |
+
+The web app still has no automatic stock count, expiry scheduler or hardware telemetry. Delivery entries provide a historical view only. Do not imply those data sources exist. The live project, external identity providers, billing, actual Flutter integration, physical devices and complete rules matrix remain outstanding. Existing production blockers in section 14 still apply. See DESIGN_SYSTEM.md, ANIMATION_GUIDE.md, ASSET_LICENSES.md, PERFORMANCE_REPORT.md and DEVELOPMENT_PROGRESS.md for the complete handoff.

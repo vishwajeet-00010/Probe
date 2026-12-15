@@ -59,9 +59,14 @@ node scripts/set-admin.mjs <project-id> you@example.com
 
 ## 5. Testing against the emulators (recommended before launch)
 
-`firebase emulators:start --only auth,firestore,hosting` runs Auth, Firestore (with
-these rules) and the static site locally. Requires Java. Write rules tests with
-`@firebase/rules-unit-testing` against the recipes in `docs/FIREBASE_SCHEMA.md`.
+Use `npm run emulators` in one terminal and `npm run dev:local` in another.
+This connects the development client to Authentication on 9099 and Firestore on
+8085 with the isolated project ID `demo-probe-local`. See the [local signup](http://127.0.0.1:3000/signup)
+and [emulator console](http://127.0.0.1:4000). Run `npm run test:local` with Chrome installed.
+The CLI downloads the emulator on first use and requires Java 21+. Stop both
+processes with Ctrl+C. Treat local data as temporary. Running the Hosting emulator
+alone does not redirect Firebase SDK requests in a production export.
+Add denial-path coverage against the recipes in `docs/FIREBASE_SCHEMA.md`.
 
 ## What a server-less setup cannot do
 

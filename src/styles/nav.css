@@ -1,0 +1,172 @@
+.probe-width {
+  width: min(88%, 1380px);
+  margin-inline: auto;
+}
+.probe-head {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: #fbfdfbfa;
+  border-bottom: 1px solid #123e3015;
+  font-size: 14px;
+  font-weight: 600;
+}
+.probe-head > .probe-width {
+  height: 80px;
+}
+.probe-head nav,
+.nav-actions {
+  display: flex;
+  gap: clamp(18px, 2.7vw, 48px);
+  align-items: center;
+}
+.probe-head nav {
+  margin-left: 5vw;
+}
+.nav-actions {
+  gap: 28px;
+}
+.drop {
+  position: relative;
+}
+.drop button,
+.probe-head nav a {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 44px;
+}
+.drop button[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.drop-items {
+  position: absolute;
+  left: -18px;
+  top: 100%;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 14px 48px #09291816;
+  min-width: 202px;
+  padding: 8px;
+}
+.drop-items a {
+  padding: 0 12px;
+  border-radius: 8px;
+}
+.drop-items a:hover {
+  background: var(--pale);
+}
+.nav-toggle {
+  display: none;
+}
+.probe-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  border-radius: 100px;
+  background: var(--ink);
+  color: white;
+  font-weight: 650;
+  padding: 13px 23px;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.probe-head .probe-action {
+  padding: 12px 21px;
+  gap: 10px;
+}
+.probe-action:hover {
+  background: var(--green);
+  box-shadow: 0 5px 16px #08775524;
+}
+.probe-head a:not(.probe-action):hover,
+.drop button:hover,
+.probe-foot a:hover {
+  color: var(--green);
+}
+.probe-foot {
+  font-size: 13px;
+  padding: 40px 0;
+  background: #fbfdfb;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 1000px) {
+  .probe-width {
+    width: 92%;
+  }
+  .probe-head nav {
+    margin-left: 0;
+    gap: 17px;
+  }
+  .nav-actions {
+    gap: 15px;
+  }
+}
+@media (max-width: 840px) {
+  .probe-head > .probe-width {
+    height: 66px;
+  }
+  .probe-head .brand {
+    font-size: 24px;
+    gap: 4px;
+  }
+  .probe-head .brand svg {
+    width: 29px;
+  }
+  .nav-toggle {
+    display: grid;
+    place-items: center;
+    height: 44px;
+    width: 36px;
+  }
+  .probe-head nav {
+    display: none;
+  }
+  .probe-head nav.shown {
+    display: block;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    padding: 10px 5% 20px;
+    background: white;
+    box-shadow: 0 18px 20px #062c2210;
+    max-height: 75dvh;
+    overflow: auto;
+  }
+  .drop-items {
+    position: static;
+    box-shadow: none;
+  }
+  .nav-actions {
+    font-size: 13px;
+    gap: 12px;
+  }
+  .probe-head .probe-action {
+    padding: 11px 15px;
+    gap: 5px;
+  }
+}
+@media (max-width: 450px) {
+  .probe-head .probe-action svg {
+    display: none;
+  }
+  .nav-actions {
+    gap: 9px;
+  }
+  .probe-head .probe-action {
+    padding-inline: 11px;
+  }
+}
+@media (max-width: 355px) {
+  .probe-head .brand {
+    font-size: 20px;
+  }
+  .nav-actions {
+    font-size: 12px;
+    gap: 7px;
+  }
+}
