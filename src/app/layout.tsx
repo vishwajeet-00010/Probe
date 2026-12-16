@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import "@fontsource/anton/latin-400.css";
 import "./globals.css";
+import "@/styles/studio.css";
 export const metadata: Metadata = {
   icons: { icon: "/icon.svg" },
   title: {
@@ -22,10 +24,14 @@ export default function RootLayout({
         </a>
         {process.env.NODE_ENV === "development" &&
           process.env.NEXT_PUBLIC_PROBE_EMULATORS === "true" && (
-            <p className="notice local-note" style={{ textAlign: "center" }}>
+            <aside
+              aria-label="Test environment"
+              className="notice local-note"
+              style={{ textAlign: "center" }}
+            >
               Local Firebase test workspace · Use sample records only. Data
               resets when the emulators stop.
-            </p>
+            </aside>
           )}
         {children}
       </body>
