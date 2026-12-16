@@ -21,7 +21,8 @@ import {
   type Session,
 } from "@/lib/data";
 import type { Actor } from "@/types/domain";
-import { Brand, Field } from "./ui";
+import { Field } from "./ui";
+import { AccountLayout } from "./studio";
 
 /** Client-side gate for /app: Firebase Auth session -> organization membership. */
 export function AuthGate({
@@ -254,13 +255,12 @@ function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <main id="main" className="marketing-main">
-      <Brand />
-      <div className="stack" style={{ maxWidth: 520, marginTop: 40 }}>
+    <AccountLayout mode="verify">
+      <div className="stack">
         <h1>{title}</h1>
         {children}
       </div>
-    </main>
+    </AccountLayout>
   );
 }
 

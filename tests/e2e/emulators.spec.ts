@@ -12,10 +12,10 @@ test("local Firebase owner creates a business and logs an excursion", async ({
   test.setTimeout(180000);
   await page.goto("/signup");
   await expect(page.getByText(/Local Firebase test workspace/)).toBeVisible();
-  await page
-    .getByLabel("Email address")
-    .fill(`owner-${randomUUID()}@example.test`);
-  await page.getByLabel("Password", { exact: true }).fill(randomUUID());
+  const email = `owner-${randomUUID()}@example.test`;
+  const password = randomUUID();
+  await page.getByLabel("Email address").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Create account" }).click();
   await page
     .getByRole("button", { name: "Verify local test account" })
@@ -49,11 +49,16 @@ test("local Firebase owner creates a business and logs an excursion", async ({
   await page.getByLabel("History period").selectOption("1");
   await expect(page.getByLabel("Equipment history")).toHaveValue(/.+/);
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Lift lid" }).click();
+  await expect(page.getByRole("button", { name: "Close lid" })).toBeVisible();
+  await page.waitForTimeout(900);
   await page.screenshot({ path: "test-results/dashboard-phone.png" });
   expect
     .soft(await page.evaluate(() => document.documentElement.scrollWidth))
     .toBeLessThanOrEqual(390);
   await page.setViewportSize({ width: 1440, height: 940 });
+  await page.getByRole("button", { name: "Close lid" }).click();
+  await page.waitForTimeout(900);
   await page.screenshot({ path: "test-results/dashboard.png" });
   for (const route of [
     "logs",
@@ -72,11 +77,64 @@ test("local Firebase owner creates a business and logs an excursion", async ({
     "onboarding",
   ]) {
     await page.goto("/app/" + route);
-    await expect(page.locator(".shell main h1").first()).toBeVisible();
+    await expect(page.locator(".shell main .studio-banner h1")).toBeVisible();
+    if (route === "issues") {
+      await page.getByLabel("Toggle dark mode").click();
+      await page.waitForTimeout(900);
+      await page.screenshot({ path: "test-results/issues.png" });
+    }
+    await page.setViewportSize({ width: 375, height: 812 });
+    expect
+      .soft(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+        route,
+      )
+      .toBeLessThanOrEqual(375);
+    await page.setViewportSize({ width: 1440, height: 940 });
     await expect(page.getByText("We couldn’t load this workspace")).toHaveCount(
       0,
     );
   }
+  const signOut = async () => {
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await expect(page).toHaveURL(/\/login$/);
+  };
+  await signOut();
+  const field = page.getByLabel("Email address", { exact: true });
+  await field.click();
+  const suggestion = page.getByRole("option", { name: email });
+  await expect(suggestion).toBeVisible();
+  await field.press("Escape");
+  await expect(suggestion).toHaveCount(0);
+  await field.click();
+  await page.getByRole("button", { name: "Forget " + email }).click();
+  await expect(suggestion).toHaveCount(0);
+  await field.fill(email);
+  const secret = page.getByLabel("Password", { exact: true });
+  await secret.fill("deliberately-wrong");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(
+    page.getByRole("alert").filter({ hasText: /firebase/i }),
+  ).toBeVisible();
+  await field.click();
+  await expect(suggestion).toHaveCount(0);
+  await secret.fill(password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await signOut();
+  await page.reload();
+  await field.click();
+  await expect(suggestion).toBeVisible();
+  await field.press("ArrowDown");
+  await field.press("Enter");
+  await expect(field).toHaveValue(email);
+  await expect(secret).toBeFocused();
+  await expect(secret).toHaveValue("");
+  await page.getByLabel("Remember email on this device").uncheck();
+  await secret.fill(password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await signOut();
+  await field.click();
+  await expect(suggestion).toHaveCount(0);
 });
 
 test("anonymous sessions are redirected from protected routes", async ({
@@ -89,4 +147,52 @@ test("anonymous sessions are redirected from protected routes", async ({
   );
   await page.goto("/app/dashboard");
   await expect(page).toHaveURL(/\/login$/);
+});
+
+test("touch email suggestions work with motion reduced and WebGL unavailable", async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    baseURL,
+    viewport: { width: 360, height: 740 },
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: "reduce",
+  });
+  try {
+    const page = await context.newPage();
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        "probe.recent-emails.v1",
+        JSON.stringify(["sam@example.test", "jo@example.test"]),
+      );
+      const original = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = new Proxy(original, {
+        apply(target, node, args) {
+          return args[0] === "webgl2"
+            ? null
+            : Reflect.apply(target, node, args);
+        },
+      });
+    });
+    await page.goto("/login");
+    await page.getByRole("button", { name: "Lift lid" }).tap();
+    await expect(page.locator(".studio-model img")).toHaveAttribute(
+      "src",
+      /95.webp/,
+    );
+    await expect(page.locator(".studio-model canvas")).toHaveCount(0);
+    const field = page.getByLabel("Email address");
+    await field.tap();
+    await page.getByRole("option", { name: "jo@example.test" }).tap();
+    await expect(field).toHaveValue("jo@example.test");
+    await field.tap();
+    await page.getByRole("button", { name: "Forget jo@example.test" }).tap();
+    await expect(field).toHaveValue("");
+    await expect(page.getByRole("option")).toHaveCount(1);
+    await expect(page.getByRole("option")).toHaveText("sam@example.test");
+  } finally {
+    await context.close();
+  }
 });

@@ -75,7 +75,7 @@ function Opening({ pause, toggle }: { pause: boolean; toggle: () => void }) {
     </section>
   );
 }
-function SafetyFlip({ step }: { step: number }) {
+function SafetyFlip({ step, ready }: { step: number; ready: boolean }) {
   const [point, setPoint] = useState(0);
   const flip = useRef<HTMLElement>(null);
   const current = chapters[step];
@@ -152,6 +152,7 @@ function SafetyFlip({ step }: { step: number }) {
         <nav className="flip-nav" aria-label="Jump to chapter">
           {chapters.map((c, i) => (
             <button
+              disabled={!ready}
               aria-pressed={step === i}
               key={c.name}
               onClick={() =>
@@ -212,12 +213,12 @@ export function Journey({ children }: { children: ReactNode }) {
     return () => media.removeEventListener("change", update);
   }, []);
   const still = !!reduced || paused || short;
-  const step = useCinema(host, still);
+  const { step, ready } = useCinema(host, still);
   return (
     <MotionConfig reducedMotion={still ? "always" : "user"}>
       <div className={"journey" + (still ? " still-film" : "")} ref={host}>
         <Opening pause={still} toggle={() => setPaused(!paused)} />
-        <SafetyFlip step={step} />
+        <SafetyFlip step={step} ready={ready} />
         <SpatialCarousel still={still} />
         <InteractiveBento still={still} />
         <Service />

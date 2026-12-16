@@ -14,6 +14,7 @@ export function useCinema(
   still: boolean,
 ) {
   const [step, setStep] = useState(0);
+  const [ready, setReady] = useState(false);
   useEffect(() => {
     const host = root.current!,
       intro = host.querySelector<HTMLElement>(".opening")!,
@@ -294,13 +295,17 @@ export function useCinema(
         stopScrolling();
       };
     }
-    mount().catch(() => {
-      if (!cancelled) {
-        cleanup();
-        host.classList.add("cinema-error");
-        seekFrame(stage, 1);
-      }
-    });
+    mount()
+      .catch(() => {
+        if (!cancelled) {
+          cleanup();
+          host.classList.add("cinema-error");
+          seekFrame(stage, 1);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setReady(true);
+      });
     return () => {
       cancelled = true;
       cleanup();
@@ -308,5 +313,5 @@ export function useCinema(
       flip.removeEventListener("chapter", reveal);
     };
   }, [root, still]);
-  return step;
+  return { step, ready };
 }

@@ -1,4 +1,5 @@
 "use client";
+import { AccountLayout } from "./studio";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { Actor, State } from "@/types/domain";
 import { executeCommand, subscribeState } from "@/lib/data";
@@ -72,16 +73,16 @@ export function AppProvider({
   }
   if (error)
     return (
-      <main id="main" className="marketing-main">
+      <AccountLayout mode="verify">
         <h1>We couldn’t load this workspace</h1>
         <p className="muted">{error}</p>
-      </main>
+      </AccountLayout>
     );
   if (!state)
     return (
-      <main id="main" className="marketing-main">
-        <p className="muted">Loading your records…</p>
-      </main>
+      <AccountLayout mode="verify">
+        <h1>Loading your records…</h1>
+      </AccountLayout>
     );
   // The stored plan is always "Free"; the RevenueCat entitlement is overlaid here.
   const view: State = {

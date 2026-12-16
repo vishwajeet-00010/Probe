@@ -1,4 +1,5 @@
 "use client";
+import { StudioHeading } from "@/components/studio";
 import { useEffect, useState } from "react";
 import { inspectReport } from "@/lib/data";
 import { firebaseConfigured } from "@/lib/firebase/client";
@@ -24,12 +25,10 @@ export function InspectView() {
     return (
       <main className="marketing-main" id="main">
         <Brand />
-        <h1 style={{ margin: "40px 0 15px" }}>
-          This inspection link is unavailable.
-        </h1>
-        <p>
-          It may have expired or been revoked. Ask the business for a new link.
-        </p>
+        <StudioHeading
+          title="This inspection link is unavailable."
+          description="It may have expired or been revoked. Ask the business for a new link."
+        />
       </main>
     );
   return (
@@ -43,8 +42,10 @@ export function InspectView() {
           <p className="notice">Sample report · Free plan</p>
         )}
         <span className="eyebrow">INSPECTION PACK</span>
-        <h1 style={{ margin: "15px 0" }}>{report.businessName}</h1>
-        <p>{report.address}</p>
+        <StudioHeading
+          title={report.businessName}
+          description={report.address}
+        />
         <p>
           Period: {report.start} — {report.end}
         </p>

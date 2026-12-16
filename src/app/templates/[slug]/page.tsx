@@ -1,3 +1,4 @@
+import { StudioHeading } from "@/components/studio";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MarketingLayout } from "@/components/marketing";
@@ -46,9 +47,8 @@ export default async function Page({
   };
   return (
     <MarketingLayout>
+      <StudioHeading title={t.title} description={t.description} />
       <article className="prose">
-        <h1>{t.title}</h1>
-        <p>{t.description}</p>
         <p>{t.use}</p>
         <div className="card table-wrap" style={{ margin: "25px 0" }}>
           <table>
