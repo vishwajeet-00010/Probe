@@ -33,6 +33,8 @@ export function useCinema(
         (e.clientY / innerHeight - 0.5) * 24 + "px",
       );
     };
+    let scrollToChapter = (y: number) =>
+      window.scrollTo({ top: y, behavior: "instant" });
     const reveal = (e: Event) => {
       const i = (e as CustomEvent<number>).detail;
       if (still || host.classList.contains("cinema-error")) {
@@ -43,7 +45,7 @@ export function useCinema(
         flip.getBoundingClientRect().top +
         window.scrollY +
         (flip.offsetHeight - stage.offsetHeight) * stops[i];
-      window.scrollTo({ top: y, behavior: "instant" });
+      scrollToChapter(y);
     };
     flip.addEventListener("chapter", reveal);
     intro.addEventListener("pointermove", point);
@@ -67,6 +69,8 @@ export function useCinema(
         : null;
       const tick = (time: number) => lenis?.raf(time * 1000);
       if (lenis) {
+        // Cancel any in-flight anchor animation when a chapter is selected.
+        scrollToChapter = (y) => lenis.scrollTo(y, { immediate: true, force: true });
         gsap.ticker.add(tick);
         lenis.on("scroll", ScrollTrigger.update);
       }

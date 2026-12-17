@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { motion, useReducedMotion } from "motion/react";
+import { JellyType } from "@/components/jelly";
 import Link from "next/link";
 import { Check, Clock3, TriangleAlert, X } from "lucide-react";
 export function Brand() {
@@ -20,7 +21,7 @@ export function Brand() {
         />
         <circle cx="12.5" cy="29.5" r="3.3" fill="white" />
       </svg>{" "}
-      Probe
+      <JellyType>Probe</JellyType>
     </Link>
   );
 }
@@ -87,7 +88,9 @@ export function Modal({
       }}
     >
       <div className="dialog-title">
-        <h2 id="dialog-heading">{title}</h2>
+        <h2 id="dialog-heading">
+          <JellyType>{title}</JellyType>
+        </h2>
         <button
           className="icon-btn"
           aria-label="Close dialog"

@@ -1,4 +1,5 @@
 "use client";
+import { JellyType } from "@/components/jelly";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -65,11 +66,13 @@ export function AuthForm({
   return (
     <AccountLayout mode={reset ? "reset" : signup ? "signup" : "login"}>
       <h1>
-        {reset
-          ? "Reset your password"
-          : signup
-            ? "Start a better routine."
-            : "Welcome back."}
+        <JellyType>
+          {reset
+            ? "Reset your password"
+            : signup
+              ? "Start a better routine."
+              : "Welcome back."}
+        </JellyType>
       </h1>
       <p className="muted">
         {reset

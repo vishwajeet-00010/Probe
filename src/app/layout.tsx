@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import "@fontsource/anton/latin-400.css";
+import { JellyFeedback } from "@/components/jelly";
 import "./globals.css";
 import "@/styles/studio.css";
+import "@/styles/jelly.css";
 export const metadata: Metadata = {
   icons: { icon: "/icon.svg" },
   title: {
@@ -18,7 +19,8 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>
+      <body className="probe-jelly">
+        <JellyFeedback />
         <a className="skip-link" href="#main">
           Skip to content
         </a>

@@ -1,4 +1,5 @@
 "use client";
+import { JellyType } from "@/components/jelly";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -257,7 +258,9 @@ function Panel({
   return (
     <AccountLayout mode="verify">
       <div className="stack">
-        <h1>{title}</h1>
+        <h1>
+          <JellyType>{title}</JellyType>
+        </h1>
         {children}
       </div>
     </AccountLayout>

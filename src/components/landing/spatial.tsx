@@ -1,4 +1,5 @@
 "use client";
+import { JellyType } from "@/components/jelly";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { ArrowLeft, ArrowRight, Pause, Play, Rotate3D } from "lucide-react";
@@ -93,7 +94,9 @@ export function SpatialCarousel({ still }: { still: boolean }) {
       <div className="section-tag">
         <Rotate3D /> Interactive collection
       </div>
-      <h2>Take a closer look.</h2>
+      <h2>
+        <JellyType>Take a closer look.</JellyType>
+      </h2>
       <div
         className="orbit-stage"
         onPointerDown={(e) => {

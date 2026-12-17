@@ -1,4 +1,6 @@
 "use client";
+import { JellyType } from "@/components/jelly";
+import { Fruit } from "./fruit";
 import dynamic from "next/dynamic";
 import {
   useCallback,
@@ -164,6 +166,11 @@ function StillLife({ scene }: { scene: Scene }) {
         if (e.pointerType !== "mouse") reset(e);
       }}
     >
+      <span className="gel-beads" aria-hidden>
+        <i />
+        <i />
+        <i />
+      </span>
       <span className="studio-far">
         <Art name={far} eager />
       </span>
@@ -174,9 +181,15 @@ function StillLife({ scene }: { scene: Scene }) {
           <Art name={subject} eager />
         </span>
       )}
-      <span className="studio-near">
-        <Art name={near} eager />
-      </span>
+      {subject === "box" ? (
+        <span className="studio-near">
+          <Art name={near} eager />
+        </span>
+      ) : (
+        <div className="studio-buddy">
+          <Fruit />
+        </div>
+      )}
     </div>
   );
 }
@@ -193,7 +206,9 @@ export function AccountLayout({
       <aside className="auth-aside studio-field" data-tone={scenes[mode][0]}>
         <Brand />
         <div className="studio-poster">
-          <span aria-hidden>Freshness</span>
+          <span aria-hidden>
+            <JellyType>Freshness</JellyType>
+          </span>
           <StillLife scene={mode} />
         </div>
         <h2>Good food starts with good routines.</h2>
@@ -228,7 +243,9 @@ export function StudioHeading({
       data-scene={scene}
     >
       <div className="studio-copy">
-        <h1>{title}</h1>
+        <h1>
+          <JellyType>{title}</JellyType>
+        </h1>
         <p>{description}</p>
       </div>
       {children && <div className="row studio-actions">{children}</div>}

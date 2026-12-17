@@ -1,5 +1,6 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
+import { JellyType } from "@/components/jelly";
 import { Bell, Check, ArrowUpRight, FileText, RotateCw } from "lucide-react";
 import { motion } from "motion/react";
 import { Simulator } from "./simulator";
@@ -50,7 +51,9 @@ export function InteractiveBento({ still }: { still: boolean }) {
   return (
     <section id="simulator" className="bento">
       <div className="section-tag">Hands-on lab · Simulated data</div>
-      <h2>Try a kitchen round.</h2>
+      <h2>
+        <JellyType>Try a kitchen round.</JellyType>
+      </h2>
       <div className="tiles">
         <div className="tile temperature">
           <div className="thermo">

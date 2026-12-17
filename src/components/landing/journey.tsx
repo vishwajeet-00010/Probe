@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState, useEffect, type ReactNode } from "react";
-import { MotionConfig, useReducedMotion } from "motion/react";
+import { MotionConfig } from "motion/react";
 import Link from "next/link";
 import {
   ArrowDown,
@@ -11,7 +11,9 @@ import {
   Plus,
   ScanLine,
 } from "lucide-react";
-import { Art, Device, Layer, Pack } from "./art";
+import { JellyType } from "@/components/jelly";
+import { Fruit } from "../fruit";
+import { Art, Device, Layer } from "./art";
 import { chapters, checkpoints, routeSteps } from "./scenes";
 import { ScrollSequence } from "./scroll-sequence";
 import { useCinema } from "./sequence";
@@ -19,12 +21,15 @@ import { SpatialCarousel } from "./spatial";
 import { InteractiveBento } from "./bento";
 
 function Opening({ pause, toggle }: { pause: boolean; toggle: () => void }) {
+  const [fruit, swap] = useState(0);
   return (
-    <section className="opening" id="overview">
-      <Layer name="field" />
+    <section className="opening" data-fruit={fruit} id="overview">
+      <Layer name="field">
+        <span key={fruit} className="fruit-wash" />
+      </Layer>
       <Layer name="type">
         <div className="intro-type" aria-hidden="true">
-          FRESHNESS
+          <JellyType>Freshness</JellyType>
         </div>
       </Layer>
       <Layer name="far">
@@ -43,13 +48,16 @@ function Opening({ pause, toggle }: { pause: boolean; toggle: () => void }) {
         <Art name="kiwi" eager />
       </Layer>
       <Layer name="pack">
-        <div className="rise">
-          <Pack />
+        <div className="fruit-float">
+          <Fruit still={pause} onSwap={() => swap((n) => (n + 1) % 3)} />
         </div>
+        <span className="fruit-tip">Tap to swap · Drag to stretch</span>
       </Layer>
       <Layer name="copy">
-        <h1>Safety starts here.</h1>
-        <p>An intelligent way to monitor, manage and protect food quality.</p>
+        <h1>
+          <JellyType>Safety starts here.</JellyType>
+        </h1>
+        <p>Log temperatures, track checks and catch issues in your kitchen.</p>
       </Layer>
       <Layer name="actions">
         <Link prefetch={false} href="/signup" className="ink-button">
@@ -107,9 +115,11 @@ function SafetyFlip({ step, ready }: { step: number; ready: boolean }) {
             <div
               className="word"
               aria-hidden="true"
-              style={{ fontSize: chapter.size + "vw" }}
+              style={{ fontSize: chapter.size * 0.7 + "vw" }}
             >
-              {chapter.word}
+              <JellyType>
+                {chapter.word[0] + chapter.word.slice(1).toLowerCase()}
+              </JellyType>
             </div>
             <div className="fragment-b">
               <Art name={chapter.far} />
@@ -143,7 +153,9 @@ function SafetyFlip({ step, ready }: { step: number; ready: boolean }) {
         ))}
         <div key={step} className="flip-copy" aria-live="polite">
           <b>0{step + 1} / 05</b>
-          <h2>{current.headline}</h2>
+          <h2>
+            <JellyType>{current.headline}</JellyType>
+          </h2>
           <p>{current.copy}</p>
         </div>
         <div aria-live="polite" className="signal">
@@ -174,9 +186,9 @@ function Service() {
   return (
     <section className="service">
       <h2>
-        From storage
+        <JellyType>From storage</JellyType>
         <br />
-        to service.
+        <JellyType>to service.</JellyType>
       </h2>
       <div className="route-grid">
         <div className="route-orbit">
@@ -201,18 +213,19 @@ function Service() {
   );
 }
 export function Journey({ children }: { children: ReactNode }) {
-  const host = useRef<HTMLDivElement>(null),
-    reduced = useReducedMotion();
+  const host = useRef<HTMLDivElement>(null);
   const [paused, setPaused] = useState(false);
-  const [short, landscape] = useState(false);
+  const [staticView, setStaticView] = useState(false);
   useEffect(() => {
-    const media = matchMedia("(max-height:610px) and (orientation:landscape)");
-    const update = () => landscape(media.matches);
+    const media = matchMedia(
+      "(prefers-reduced-motion: reduce), (max-height:610px) and (orientation:landscape)",
+    );
+    const update = () => setStaticView(media.matches);
     update();
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
-  const still = !!reduced || paused || short;
+  const still = staticView || paused;
   const { step, ready } = useCinema(host, still);
   return (
     <MotionConfig reducedMotion={still ? "always" : "user"}>
@@ -224,13 +237,17 @@ export function Journey({ children }: { children: ReactNode }) {
         <Service />
         {children}
         <section className="finale">
-          <div className="end-logo">PROBE</div>
+          <div className="end-logo">
+            <JellyType>Probe</JellyType>
+          </div>
           {["berry", "orange", "mint"].map((name) => (
             <div className={"garnish " + name} key={name}>
               <Art name={name} />
             </div>
           ))}
-          <h2>Make food safety part of every day.</h2>
+          <h2>
+            <JellyType>Make food safety part of every day.</JellyType>
+          </h2>
           <div className="end-actions">
             <Link prefetch={false} className="ink-button" href="/signup">
               Get started <ArrowUpRight />

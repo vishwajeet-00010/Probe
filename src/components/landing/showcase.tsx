@@ -1,4 +1,5 @@
 "use client";
+import { JellyType } from "@/components/jelly";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -75,7 +76,7 @@ export function Showcase() {
         <div className="probe-width">
           <div className="kicker">For food businesses</div>
           <h2>
-            Built for your <em>kitchen.</em>
+            <JellyType>Built for your kitchen.</JellyType>
           </h2>
           <div className="business-grid">
             <div className="team-list">
@@ -122,7 +123,9 @@ export function Showcase() {
         <div className="section-tag">
           <MonitorSmartphone /> The web app · Sample records
         </div>
-        <h2>Your kitchen, connected.</h2>
+        <h2>
+          <JellyType>Your kitchen, connected.</JellyType>
+        </h2>
         <div className="hardware">
           <Device screen="reports" />
           <Device screen="equipment" />

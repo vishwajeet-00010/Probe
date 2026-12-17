@@ -1,3 +1,4 @@
+import { JellyType } from "@/components/jelly";
 import { Apple, Carrot, Milk, Package, Thermometer } from "lucide-react";
 
 import { History } from "../dashboard/temperature";
@@ -53,7 +54,7 @@ export function Simulator({
     <div className="lab">
       <div className="kicker">Interactive simulation</div>
       <h2>
-        Test the <em>limits.</em>
+        <JellyType>Test the limits.</JellyType>
       </h2>
       <div className="categories">
         {categories.map(([Glyph, label], i) => (
