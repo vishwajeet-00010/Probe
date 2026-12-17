@@ -8,11 +8,17 @@ Firebase Auth and Cloud Firestore directly. `firestore.rules` is the security bo
 Billing is RevenueCat (Web Billing + mobile in-app purchases). Everything fits the free
 Firebase **Spark** plan.
 
-## Explore Probe
+## Fruit homepage
+
+Open [Probe](http://127.0.0.1:3000/) to explore the fruit carousel, a kitchen shift, teamwork and sample checks. The main fruit changes every 2.6 seconds. Tap to swap or pull off up to six minis. Select a mini to change it, then drag it to the centre or use Merge. On a keyboard, focus the fruit and use the arrows to swap, S to split and Delete on a mini to merge. Automatic motion pauses while minis are out. Sound is optional.
+
+The 3D models and shaders live in `src/components/orchard`. Run `node scripts/render-fruit.mjs` to regenerate the six local WebP fallbacks after editing the models. Headings use Bagel Fat One, licensed under the [SIL Open Font License](public/licenses/bagel-fat-one.txt).
+
+## Kitchen demo
 
 [Desktop preview](docs/previews/probe-desktop.jpg) · [Phone preview](docs/previews/probe-mobile.jpg)
 
-Open [the homepage](http://127.0.0.1:3000/) and select **Explore Probe**. Scroll or jump between the five Safety Flip chapters. In the [collection](http://127.0.0.1:3000/#collection), drag the box or use its rotation slider, then lift the lid. **Skip to demo** opens a [simulated kitchen round](http://127.0.0.1:3000/#simulator) where you can try a reading, log sample checks and create a sample report. The demonstration never writes to a business workspace.
+Open [the kitchen demo](http://127.0.0.1:3000/demo) and select **Explore Probe**. Scroll or jump between the five Safety Flip chapters. In the [collection](http://127.0.0.1:3000/demo#collection), drag the box or use its rotation slider, then lift the lid. **Skip to demo** opens a [simulated kitchen round](http://127.0.0.1:3000/demo#simulator) where you can try a reading, log sample checks and create a sample report. The demonstration never writes to a business workspace.
 
 [Watch the scroll demo](docs/previews/safety-flip.webm) · [Compare all chapters](SCENE_STORYBOARD.md) · [Implementation and limitations](IMPLEMENTATION_REPORT.md)
 

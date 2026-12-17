@@ -6,7 +6,10 @@ const browser = await chromium.launch({
   args: ["--enable-unsafe-swiftshader"],
 });
 const server = process.argv.includes("--export") ? await serveExport() : null;
-const base = server?.url ?? process.env.BASE_URL ?? "http://127.0.0.1:3000/";
+const base = new URL(
+  "/demo",
+  server?.url ?? process.env.BASE_URL ?? "http://127.0.0.1:3000/",
+).href;
 const dir = process.argv.includes("--save") ? "docs/previews" : "test-results";
 await mkdir(dir, { recursive: true });
 try {

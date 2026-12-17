@@ -50,7 +50,7 @@ try {
           );
       });
     });
-    await p.goto(server.url);
+    await p.goto(new URL("/demo", server.url).href);
     await p.waitForSelector(".opening", { timeout: 45000 });
     await p.waitForTimeout(3000);
     const stats = await p.evaluate(() => {

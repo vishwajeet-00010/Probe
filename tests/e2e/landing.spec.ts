@@ -9,7 +9,7 @@ test("camera controls and story lead to the storage simulator", async ({
   page.on("response", (res) => {
     if (res.status() >= 400) errors.push(res.url());
   });
-  await page.goto("/");
+  await page.goto("/demo");
   const graphics = await page.evaluate(
     () => !!document.createElement("canvas").getContext("webgl2"),
   );
@@ -161,7 +161,7 @@ test("fallback, accessible names, reduced motion and small screens", async ({
       },
     });
   });
-  await page.goto("/");
+  await page.goto("/demo");
   await page.locator(".flip-nav").getByText("Inspection").click();
   await expect(page.locator(".flip-copy")).toContainText("Ready for review");
   await page.locator(".stage").evaluate((el) => el.scrollIntoView());
@@ -217,7 +217,7 @@ test("mobile touch controls, reverse frame seeking and landscape navigation", as
     isMobile: true,
   });
   try {
-    await page.goto("/");
+    await page.goto("/demo");
     const nav = page.locator(".flip-nav");
     await nav.getByText("Storage").tap();
     await expect(nav.getByText("Storage")).toHaveAttribute(

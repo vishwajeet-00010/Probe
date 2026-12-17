@@ -1,0 +1,1473 @@
+@font-face {
+  font-family: "Probe Bagel";
+  src: url("/bagel-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+html:has(.orchard) {
+  scroll-behavior: smooth;
+  overscroll-behavior-y: none;
+}
+html:has(.orchard.still-film) {
+  scroll-behavior: auto;
+}
+.orchard {
+  --font: "Probe Bagel", "Probe Puff", sans-serif;
+  --cream: #fffaf0;
+  --spread: 0;
+  --split: 0;
+  --drift: 0;
+  --bar: clamp(54px, 6.9svh, 72px);
+  --edge: clamp(12px, 2svh, 22px);
+  --fruit: min(49svh, 37vw, 560px);
+  position: relative;
+  isolation: isolate;
+  color: var(--tone);
+  font-size: clamp(16px, 1.27vw, 23px);
+  font-weight: 650;
+  line-height: 1.42;
+  overflow: clip;
+}
+.probe-jelly .orchard :is(h1, h2, h3, .j-type),
+.orchard .orch-logo,
+.orchard .fruit-word,
+.orchard .orch-clock {
+  font-family: var(--font);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+}
+.orchard .j-letter {
+  font-family: inherit;
+}
+.orchard button,
+.orchard a {
+  -webkit-tap-highlight-color: transparent;
+}
+.orchard a,
+.orchard button {
+  color: inherit;
+}
+.orchard :focus-visible {
+  outline: 3px solid var(--tone);
+  outline-offset: 5px;
+}
+.orchard :is(a, button):hover {
+  text-decoration: none;
+}
+.orchard h2 {
+  font-size: clamp(38px, min(5.15vw, 8.1svh), 98px);
+  text-wrap: balance;
+}
+.orch-back,
+.orch-canvas {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  position: fixed;
+  pointer-events: none;
+}
+.orch-canvas {
+  z-index: 6;
+}
+.orch-back {
+  z-index: -1;
+  overflow: hidden;
+  background: var(--sky);
+  transition: background-color 0s 0.6s;
+}
+.orch-back > div {
+  width: 158vmax;
+  height: 151vmax;
+  position: absolute;
+  left: 50%;
+  top: 53%;
+  translate: -50% -50%;
+  border-radius: 44% 56% 51% 49% / 58% 40% 60% 42%;
+  animation: orch-spill 0.61s cubic-bezier(0.5, 0.05, 0.2, 0.95) both;
+  box-shadow: 0 0 12vmax #59202e18;
+}
+.orch-back:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 46% 44%,
+    #fff8cc21,
+    transparent 67%,
+    #8e272408
+  );
+}
+@keyframes orch-spill {
+  from {
+    transform: scale(0.042) rotate(-40deg);
+  }
+  60% {
+    border-radius: 58% 42% 36% 64%/47% 36% 64% 53%;
+  }
+  to {
+    transform: scale(1) rotate(18deg);
+  }
+}
+.orchard .orch-glass,
+.orchard .orch-dark,
+.orch-options {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 100px;
+  box-shadow:
+    0 2px 1px #ffffff32,
+    0 0 0 3px #ffffff1c,
+    inset 0 2px 4px #ffffff9a,
+    inset 0 -2px 6px #ffffff59;
+  background: linear-gradient(180deg, #ffffffb8, #ffffff68 58%, #ffffffa1);
+  backdrop-filter: blur(18px);
+}
+.orchard .orch-dark {
+  color: var(--cream);
+  background:
+    linear-gradient(180deg, #ffffff16, transparent 61%, #ffcd7e1a), var(--tone);
+  font-family: var(--font);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  box-shadow:
+    0 1px 3px #0000000b,
+    inset 0 1px 1px #ffffff6a,
+    inset 0 -2px 4px #ffce9040;
+}
+.orch-glass:before,
+.orch-dark:before,
+.orch-options:before {
+  content: "";
+  position: absolute;
+  inset: 6px auto auto 8px;
+  height: 45%;
+  width: 50%;
+  border-radius: 40px 0 0 0;
+  border: 3px solid transparent;
+  border-top-color: #fff;
+  border-left-color: #fff;
+  opacity: 0.85;
+  pointer-events: none;
+  mask-image:
+    linear-gradient(
+      90deg,
+      #000 0 31%,
+      transparent 32% 37%,
+      #000 38% 42%,
+      transparent 43%
+    ),
+    linear-gradient(0deg, transparent, #000 80%);
+  mask-composite: intersect;
+}
+.orch-dark:before {
+  opacity: 0.51;
+  border-width: 2px;
+  top: 5px;
+  left: 6px;
+}
+.orch-nav.orch-glass {
+  position: fixed;
+  z-index: 20;
+  inset: var(--edge) auto auto 50%;
+  transform: translateX(-50%);
+  height: var(--bar);
+  width: min(92vw, clamp(900px, 64vw, 1220px));
+  padding: 6px 7px 6px 1.5em;
+  justify-content: space-between;
+  font-size: clamp(15px, 1.16vw, 21px);
+  line-height: 1;
+  letter-spacing: -0.022em;
+  font-weight: 810;
+}
+.orch-nav .orch-logo {
+  font-size: 1.86em;
+  letter-spacing: -0.048em;
+  margin-top: -0.08em;
+}
+.orch-nav nav {
+  display: flex;
+  align-items: center;
+}
+.orch-nav nav a {
+  padding: 0.68em 0.91em;
+  border-radius: 50px;
+  transition: background 0.22s;
+}
+.orch-nav nav a:hover,
+.orch-nav nav a[aria-current] {
+  background: color-mix(in srgb, var(--sky) 63%, transparent);
+}
+.orch-nav .orch-dark {
+  height: 100%;
+  font-size: 1.22em;
+  padding: 0 1.28em 0.14em;
+}
+.orch-nav .orch-phone-only {
+  display: none;
+}
+.orchard :is(a.orch-dark, button.orch-dark):hover {
+  filter: brightness(1.22);
+}
+.orch-hero,
+.orch-checks,
+.orch-scene,
+.orch-last {
+  position: relative;
+  min-height: 100svh;
+  width: 100%;
+  padding: calc(var(--bar) + var(--edge) + 4svh) 5vw 5svh;
+}
+.orch-hero,
+.orch-checks {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  height: max(100svh, 575px);
+  padding: calc(var(--bar) + var(--edge) + 3.5svh) 3.5vw 2.1svh;
+}
+.orch-intro h1 {
+  font-size: clamp(35px, min(5.23vw, 8.9svh), 110px);
+  font-weight: 400;
+  letter-spacing: -0.026em;
+  line-height: 1.08;
+}
+.orch-intro p {
+  font-size: clamp(16px, min(1.51vw, 2.82svh), 28px);
+  line-height: 1.38;
+  max-width: 28em;
+  margin: 1.5svh auto 0;
+  text-wrap: balance;
+  letter-spacing: -0.02em;
+}
+.orch-play,
+.orch-lineup,
+.orch-end-art {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  width: 100%;
+  user-select: none;
+}
+.orchard .fruit-word,
+.orch-clock {
+  position: absolute;
+  inset: auto;
+  pointer-events: none;
+  font-size: min(var(--word, 23vw), 35svh);
+  color: var(--cream);
+  letter-spacing: -0.043em;
+  text-align: center;
+  line-height: 1;
+  transform: translateY(-0.26em);
+  animation: orch-rise 0.63s both;
+}
+@keyframes orch-rise {
+  from {
+    opacity: 0.15;
+    scale: 0.66 0.61;
+    rotate: -3deg;
+  }
+  49% {
+    opacity: 1;
+    scale: 1.05 0.96;
+    rotate: 1deg;
+  }
+  71% {
+    scale: 0.99 1.055;
+  }
+  to {
+    scale: 1;
+  }
+}
+.fruit-pin {
+  position: absolute;
+  width: var(--fruit);
+  height: auto;
+  aspect-ratio: 1;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.orch-play .fruit-pin {
+  top: 52%;
+}
+.orch-lead,
+.fruit-portrait-3d {
+  display: block;
+  background: center/contain var(--portrait) no-repeat;
+  aspect-ratio: 1;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.orch-lead {
+  position: fixed;
+  left: var(--cx, 50%);
+  top: var(--cy, 55%);
+  width: var(--size, var(--fruit));
+  transform: translate(-50%, -50%);
+  border-radius: 48%;
+  z-index: 4;
+  pointer-events: auto;
+}
+.orchard:not([data-step="0"]) .orch-lead {
+  touch-action: pan-y;
+}
+.orchard[data-rendered] :is(.orch-lead, .fruit-portrait-3d) {
+  background: none;
+}
+.orchard:not([data-rendered]) .orch-lead,
+.orchard:not([data-rendered]) .fruit-portrait-3d {
+  animation: orch-float 3.4s ease-in-out infinite;
+}
+@keyframes orch-float {
+  0%,
+  100% {
+    rotate: -4deg;
+    translate: 0 1%;
+  }
+  50% {
+    rotate: 4deg;
+    translate: 0 -2%;
+  }
+}
+.orch-lead:active,
+.orch-mini:active {
+  cursor: grabbing;
+}
+.orch-thread {
+  position: absolute;
+  transform-origin: left center;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 -3px 6px #6a152228,
+    inset 0 2px 4px #ffffff98;
+  background:
+    linear-gradient(
+      #ffffffba,
+      #ffffff3b 10%,
+      #ffffffef 16%,
+      #fff2 25%,
+      transparent 57%,
+      #61082232 86%,
+      #fff7
+    ),
+    var(--juice);
+  pointer-events: none;
+  z-index: 3;
+}
+.orch-mini {
+  position: absolute;
+  width: min(calc(var(--fruit) * 0.56), 24.5vw);
+  aspect-ratio: 1;
+  left: clamp(12.25vw, var(--left), 87.75vw);
+  top: var(--top);
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  cursor: grab;
+  touch-action: none;
+  border-radius: 50%;
+  transition:
+    top 0.44s cubic-bezier(0.24, 1.5, 0.4, 1),
+    left 0.44s cubic-bezier(0.24, 1.5, 0.4, 1),
+    scale 0.32s;
+}
+.orch-mini[data-moving="true"] {
+  transition: none;
+}
+.orch-mini[data-joining="true"] {
+  pointer-events: none;
+  top: var(--top);
+  width: 0;
+  opacity: 1;
+  transition:
+    width 0.36s ease-in,
+    left 0.32s ease-in,
+    top 0.32s ease-in;
+}
+.orch-mini[data-joining="true"] > span + span {
+  display: none;
+}
+.orch-mini .fruit-portrait-3d {
+  width: 100%;
+  animation: orch-pop 0.35s ease-out;
+}
+.orch-mini > span + span,
+.orch-side > span + span,
+.orch-helper > span + span {
+  position: absolute;
+  font: 400 clamp(14px, 1.5vw, 28px)/1.2 var(--font);
+  letter-spacing: -0.018em;
+  top: 96%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.orch-mini > span + span {
+  font-size: clamp(14px, 1.17vw, 23px);
+  padding: 0.35em 0.78em 0.45em;
+  border-radius: 30px;
+  top: 94%;
+}
+.orch-mini[data-selected="true"] > span + span {
+  background: var(--tone);
+  color: var(--cream);
+}
+@keyframes orch-pop {
+  0% {
+    transform: scale(0.15);
+  }
+  67% {
+    transform: scale(1.1);
+  }
+}
+.orch-baseline {
+  width: 100%;
+  position: relative;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  z-index: 9;
+  pointer-events: none;
+}
+.orch-baseline > * {
+  pointer-events: auto;
+}
+.orch-shortcuts,
+.orch-functions {
+  display: flex;
+  flex: 1 1 0;
+  align-self: flex-end;
+  min-height: clamp(60px, 9.4svh, 94px);
+}
+.orch-shortcuts {
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+  gap: 0.15em;
+  font-size: clamp(14px, 1.13vw, 20px);
+  letter-spacing: -0.025em;
+  font-weight: 810;
+}
+.orch-shortcuts a,
+.orch-functions a,
+.orch-functions button,
+.orch-join a,
+.orch-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22em;
+}
+.orch-shortcuts a:hover,
+.orchard footer a:hover,
+.orch-join a:last-child:hover {
+  text-decoration: underline;
+}
+.orch-functions {
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.4vw;
+}
+.orch-functions :is(button, a),
+.orch-nav > button {
+  width: 42px;
+  height: 42px;
+  justify-content: center;
+  border-radius: 50%;
+}
+.orch-functions :is(button, a):hover {
+  background: #ffffff42;
+}
+.orch-controls {
+  width: min(56vw, clamp(580px, 43vw, 820px));
+  position: relative;
+}
+.orch-hint {
+  display: block;
+  font-size: clamp(14px, 1.18vw, 21px);
+  letter-spacing: -0.025em;
+  font-weight: 750;
+  margin-bottom: 1.25svh;
+}
+.orch-swap.orch-dark {
+  padding: 0.55em 0.62em 0.55em 1.6em;
+  gap: 0.47em;
+  height: clamp(60px, 9.4svh, 94px);
+  font-size: clamp(16px, 1.35vw, 25px);
+  letter-spacing: -0.015em;
+}
+.orch-swap:after {
+  content: "";
+  position: absolute;
+  inset: auto 35% 5px 29%;
+  height: 3px;
+  background: var(--sky);
+  opacity: 0.27;
+  border-radius: 30px;
+}
+.orch-swap label {
+  display: inline;
+  white-space: nowrap;
+  font:
+    800 1em/1.2 "Manrope Variable",
+    sans-serif;
+  letter-spacing: -0.03em;
+  cursor: text;
+}
+.orch-swap input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  padding: 0 0 0.11em 0.1em;
+  background: none;
+  border: none;
+  color: var(--cream);
+  font: 400 1.49em/1.3 var(--font);
+  letter-spacing: -0.01em;
+}
+.orch-swap input::placeholder {
+  color: var(--cream);
+  opacity: 0.8;
+}
+.orch-swap input:focus-visible {
+  outline: none;
+}
+.orch-swap:focus-within {
+  outline: 2px solid var(--tone);
+  outline-offset: 4px;
+}
+.orch-swap button:focus-visible {
+  outline-color: var(--cream);
+  outline-offset: 1px;
+}
+.orch-swap .orch-submit {
+  background: var(--cream);
+  color: var(--tone);
+  font-size: 1.27em;
+  padding: 0 1.14em 0.12em;
+  height: 100%;
+  border-radius: 60px;
+}
+.orch-choose,
+.orch-merge {
+  padding: 0.24em;
+  font-size: 1.14em;
+}
+.orch-options {
+  position: absolute;
+  inset: auto 0 calc(100% + 10px);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: color-mix(in srgb, var(--cream) 90%, var(--sky));
+  color: var(--tone);
+  font:
+    800 0.91em/1.5 "Manrope Variable",
+    sans-serif;
+  padding: 10px;
+  border-radius: 28px;
+  box-shadow: 0 6px 34px #4c0b1326;
+}
+.orch-options button {
+  display: flex;
+  align-items: center;
+  gap: 0.395em;
+  padding: 0.72em 0.6em;
+  border-radius: 30px;
+}
+.orch-options button:hover,
+.orch-options button:focus-visible {
+  background: var(--sky);
+}
+.orch-options span {
+  display: block;
+  width: 0.95em;
+  height: 0.95em;
+  border-radius: 50%;
+  box-shadow: inset 0 2px 3px #ffffff78;
+}
+
+.orch-checks {
+  height: max(100svh, 620px);
+  padding-top: calc(var(--bar) + var(--edge) + 6svh);
+  padding-bottom: 3svh;
+}
+.orch-lineup {
+  touch-action: pan-y;
+}
+.orch-lineup .fruit-word {
+  top: 1%;
+  transform: none;
+  font-size: min(calc(var(--word) * 0.84), 25svh);
+}
+.orch-lineup .fruit-pin {
+  top: 60%;
+  width: min(42svh, 29vw);
+}
+.orch-side {
+  width: min(
+    calc((0.23 - var(--distance) * 0.035) * 100vw),
+    calc((0.36 - var(--distance) * 0.059) * 100svh)
+  );
+  position: absolute;
+  left: calc(
+    50% + var(--offset) * 21% * var(--spread) + var(--offset) *
+      (2 - var(--distance)) * 3%
+  );
+  top: calc(65% - (var(--distance) - 1) * 6%);
+  transform: translate(-50%, -50%);
+  scale: var(--spread);
+  transform-origin: 0 0;
+  transition: scale 0.14s;
+  touch-action: pan-y;
+}
+.orch-side span:first-child {
+  width: 100%;
+  cursor: pointer;
+  transition: transform 0.25s;
+}
+.orch-side:hover span:first-child {
+  transform: translateY(-6%) scale(1.1);
+}
+.orch-carousel {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2vw;
+  width: min(68vw, 990px);
+}
+.orch-carousel > div {
+  width: min(82%, 35em);
+  animation: orch-type 0.43s both;
+}
+.orch-carousel > div h3 {
+  font-size: 1.54em;
+}
+.orch-carousel > div p {
+  max-width: 33em;
+  margin: 0.35em auto 0.54em;
+  text-wrap: balance;
+  font-size: 1.15em;
+  letter-spacing: -0.024em;
+}
+.orch-carousel button {
+  width: clamp(48px, 4.3vw, 74px);
+  aspect-ratio: 1;
+  flex: none;
+}
+.orch-carousel + p {
+  font-size: 0.95em;
+  letter-spacing: -0.015em;
+}
+.orch-carousel + p a,
+.orch-text-link {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.orch-scene {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4vw;
+  align-items: center;
+  padding: calc(var(--bar) + var(--edge) + 5svh) 7vw 8svh;
+}
+.orch-visual {
+  position: relative;
+  height: 100%;
+  min-height: 58svh;
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+.orch-scene .fruit-pin {
+  top: 57%;
+  width: min(47svh, 32vw);
+}
+.orch-day:nth-child(even) .orch-visual {
+  order: 1;
+}
+.orch-day h2 {
+  position: absolute;
+  top: calc(var(--bar) + var(--edge) + 4svh);
+  width: 100%;
+  text-align: center;
+}
+.orch-day:first-child {
+  padding-top: calc(var(--bar) + var(--edge) + 15svh);
+}
+.orch-day .orch-clock {
+  font-size: min(13.9vw, 23svh);
+  line-height: 1;
+  white-space: nowrap;
+  letter-spacing: -0.035em;
+  transform: translateY(calc(-0.88em + var(--drift) * 0.33em));
+}
+.orchard .orch-copy {
+  max-width: 36em;
+}
+.orch-copy h2,
+.orch-copy h3,
+.orch-questions h2 {
+  margin-bottom: 0.25em;
+}
+.orch-copy h3 {
+  font-size: clamp(28px, 3.24vw, 62px);
+  text-wrap: balance;
+}
+.orch-copy p,
+.orch-answers p {
+  max-width: 34em;
+  line-height: 1.48;
+  font-size: clamp(16px, 1.35vw, 25px);
+  letter-spacing: -0.016em;
+}
+.orch-copy .thought,
+.orch-team .thought {
+  display: inline-flex;
+  justify-self: center;
+  font-size: clamp(18px, 1.82vw, 35px);
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+  padding: 0.65em 1.21em 0.8em;
+  margin-bottom: 1.26em;
+  text-wrap: balance;
+}
+.thought:after {
+  content: "";
+  width: 0.42em;
+  height: 0.42em;
+  border-radius: 50%;
+  background: var(--tone);
+  position: absolute;
+  right: calc(100% + 0.46em);
+  top: 69%;
+  box-shadow: -0.67em 0.36em 0 -0.068em var(--tone);
+}
+.orch-day:nth-child(even) .thought:after {
+  left: calc(100% + 0.46em);
+  box-shadow: 0.67em 0.36em 0 -0.068em var(--tone);
+}
+.orchard[data-step="2"] .orch-day:nth-child(1) .orch-copy,
+.orchard[data-step="3"] .orch-day:nth-child(2) .orch-copy,
+.orchard[data-step="4"] .orch-day:nth-child(3) .orch-copy,
+.orchard[data-step="5"] .orch-day:nth-child(4) .orch-copy,
+.orch-team li p,
+.orch-team .thought,
+.orch-answers div:not([hidden]) > p {
+  animation: orch-type 0.45s ease-out both;
+}
+@keyframes orch-type {
+  from {
+    opacity: 0.32;
+    translate: 0 16px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+#team {
+  position: relative;
+  height: 300svh;
+  min-height: 1750px;
+}
+.orch-team {
+  position: sticky;
+  top: 0;
+  height: max(100svh, 570px);
+  padding-inline: 5vw;
+}
+.orch-team h2 {
+  max-width: 8em;
+  margin-bottom: 0.52em;
+}
+.orch-team ol {
+  padding: 0;
+  list-style: none;
+}
+.orch-team li {
+  margin: 0.68em 0;
+  padding-left: 1.64em;
+  position: relative;
+}
+.orch-team li button {
+  font: 400 clamp(21px, 2.24vw, 42px)/1.25 var(--font);
+  letter-spacing: -0.01em;
+  text-align: left;
+  opacity: 0.8;
+}
+.orch-team li button:before {
+  content: "";
+  position: absolute;
+  top: 0.4em;
+  left: 0;
+  width: 0.62em;
+  height: 0.62em;
+  background: currentColor;
+  opacity: 0.34;
+  border-radius: 50%;
+}
+.orch-team li button[aria-current],
+.orch-team li button[aria-current]:before {
+  opacity: 1;
+}
+.orch-team li p {
+  margin-top: 0.26em;
+}
+.orch-team .fruit-pin {
+  width: min(35svh, 21vw);
+  top: 54%;
+}
+.orch-team .thought {
+  position: absolute;
+  top: 3%;
+  opacity: calc(1 - var(--split));
+  margin: 0;
+}
+.orch-team .thought:after {
+  right: 50%;
+  top: 113%;
+}
+.orch-helper {
+  position: absolute;
+  width: min(17svh, 11vw);
+  aspect-ratio: 1;
+  left: calc(50% + var(--sx) * 36% * var(--split));
+  top: calc(54% + var(--sy) * 27% * var(--split));
+  transform: translate(-50%, -50%) scale(var(--split));
+  pointer-events: none;
+}
+.orch-helper > span + span {
+  font-size: clamp(14px, 1.19vw, 24px);
+}
+.orch-helper:before {
+  content: "";
+  position: absolute;
+  width: calc(var(--split) * 12vw);
+  height: 14%;
+  background: linear-gradient(#fff9, var(--juice) 30% 77%, #fff9);
+  opacity: clamp(0, calc(6 - var(--split) * 6.4), 1);
+  top: 44%;
+  left: 50%;
+  transform-origin: 0 50%;
+  transform: scale(calc(-1 * var(--sx)), calc(-1 * var(--sy))) rotate(38deg);
+}
+.orch-review .fruit-pin {
+  top: 69%;
+  width: min(36svh, 24vw);
+}
+.orch-sample {
+  position: absolute;
+  top: 6%;
+  display: grid;
+  justify-items: center;
+  gap: 1.2em;
+}
+.orch-sample strong {
+  font: 400 clamp(25px, 2.1vw, 41px)/1.15 var(--font);
+}
+.orch-sample div {
+  display: flex;
+  gap: 0.44em;
+}
+.orch-sample button,
+.orch-join a {
+  background: #ffffff80;
+  border-radius: 45px;
+  padding: 0.66em 1.25em;
+  gap: 0.26em;
+  font-size: 1.04em;
+  font-weight: 800;
+}
+.orch-review h3 {
+  font-size: 1.42em;
+  margin-top: 0.94em;
+}
+.orch-text-link {
+  margin-top: 1.34em;
+}
+.orch-questions {
+  padding-inline: 6vw;
+  grid-template-columns: 2fr 3fr;
+}
+.orch-questions .orch-visual h2 {
+  align-self: start;
+  padding-top: 1.3em;
+  font-size: min(5.6vw, 9svh);
+}
+.orch-questions .fruit-pin {
+  width: min(39svh, 24vw);
+  top: 66%;
+}
+.orch-answers {
+  display: grid;
+  gap: clamp(10px, 1.5svh, 21px);
+}
+.orch-answers .orch-glass {
+  border-radius: 2.16em;
+  display: block;
+  overflow: hidden;
+}
+.orch-answers h3 {
+  font-size: clamp(19px, 1.72vw, 34px);
+}
+.orch-answers button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.82em 1.16em 0.91em;
+  gap: 0.5em;
+  text-align: left;
+  line-height: 1.28;
+  border-radius: 1.75em;
+}
+.orch-answers button:focus-visible {
+  outline-offset: -4px;
+}
+.orch-answers button svg {
+  flex: none;
+  transition: rotate 0.25s;
+}
+.orch-answers button[aria-expanded="true"] svg {
+  rotate: 45deg;
+}
+.orch-answers p {
+  padding: 0 1.5em 1.4em;
+  max-width: unset;
+}
+.orch-last {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--bar) + var(--edge) + 8svh) 4vw 3svh;
+}
+.orch-end-art {
+  min-height: 49svh;
+}
+.orch-end-art .fruit-word {
+  transform: translateY(-0.12em);
+}
+.orch-end-art .fruit-pin {
+  top: 58%;
+  width: min(40svh, 32vw);
+}
+.orch-join,
+.orchard footer {
+  display: flex;
+  gap: 1em;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.orch-join a {
+  font-family: var(--font);
+  font-weight: 400;
+  font-size: 1.32em;
+}
+.orchard footer {
+  gap: 0.7em 1.5em;
+  font-size: 0.91em;
+  margin-top: 5svh;
+  font-weight: 790;
+}
+
+@media (max-width: 920px) {
+  .orch-nav.orch-glass {
+    width: 95vw;
+    font-size: 14px;
+  }
+  .orch-nav nav a {
+    padding: 0.66em;
+  }
+  .orch-functions {
+    gap: 0;
+  }
+  .orch-functions :is(button, a) {
+    width: 34px;
+  }
+  .orch-controls {
+    width: 58vw;
+  }
+  .orch-swap.orch-dark {
+    padding-left: 1em;
+  }
+  .orch-swap input {
+    font-size: 1.27em;
+  }
+  .orch-carousel {
+    width: 85vw;
+  }
+  .orch-questions {
+    padding-inline: 4vw;
+    gap: 2vw;
+  }
+}
+@media (max-width: 740px), (max-aspect-ratio: 4/5) {
+  .orchard {
+    --bar: 53px;
+    --edge: max(env(safe-area-inset-top), 12px);
+    --fruit: min(37svh, 67vw);
+    font-size: 16px;
+  }
+  .orch-nav.orch-glass {
+    width: 92vw;
+    padding: 6px 7px 6px 18px;
+    font-size: 14px;
+  }
+  .orch-nav .orch-dark {
+    margin-left: auto;
+    padding-inline: 1em;
+  }
+  .orch-nav .orch-phone-only {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .orch-nav nav {
+    position: absolute;
+    top: calc(100% + 9px);
+    width: 100%;
+    left: 0;
+    display: none;
+    flex-direction: column;
+    padding: 12px;
+    border-radius: 28px;
+    background: color-mix(in srgb, var(--cream) 85%, var(--sky));
+    box-shadow: 0 10px 35px #49122120;
+  }
+  .orch-nav nav[data-open="true"] {
+    display: flex;
+  }
+  .orch-nav nav a {
+    width: 100%;
+    text-align: center;
+    font-size: 17px;
+    padding: 0.81em;
+  }
+  .orch-hero,
+  .orch-checks {
+    height: max(100svh, 600px);
+    padding: calc(var(--edge) + var(--bar) + 4svh) 4vw
+      max(2svh, env(safe-area-inset-bottom));
+  }
+  .orch-intro h1,
+  .orchard h2 {
+    font-size: min(10.2vw, 6.25svh);
+    text-wrap: balance;
+    line-height: 1.09;
+  }
+  .orch-intro p {
+    font-size: clamp(15px, min(4.17vw, 2.25svh), 21px);
+    max-width: 26em;
+    margin-top: 1.7svh;
+    text-wrap: balance;
+    padding: 0 1vw;
+  }
+  .orch-play .fruit-pin {
+    top: 58%;
+  }
+  .orch-play .fruit-word {
+    font-size: min(calc(var(--word) * 0.96), 14svh);
+    transform: translateY(-1.26em);
+  }
+  .orch-play {
+    margin-top: 1svh;
+  }
+  .orch-baseline {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 1svh;
+    width: 100%;
+  }
+  .orch-shortcuts,
+  .orch-functions {
+    min-height: 38px;
+    align-items: center;
+    flex-direction: row;
+  }
+  .orch-shortcuts {
+    justify-content: start;
+    gap: 1em;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .orch-functions {
+    gap: 0.4em;
+  }
+  .orch-functions :is(button, a) {
+    height: 37px;
+    width: 32px;
+  }
+  .orch-controls {
+    grid-column: 1/-1;
+    grid-row: 1;
+    width: min(100%, 530px);
+    justify-self: center;
+  }
+  .orch-swap.orch-dark {
+    height: clamp(55px, 7.5svh, 70px);
+    font-size: clamp(13px, 3.65vw, 17px);
+    padding: 0.5em 0.52em 0.5em 1.18em;
+    gap: 0.26em;
+  }
+  .orch-swap .orch-submit {
+    padding-inline: 1em;
+  }
+  .orch-swap:has(.orch-merge) label {
+    position: absolute;
+    clip-path: inset(100%);
+    width: 1px;
+    overflow: hidden;
+  }
+  .orch-swap .orch-merge {
+    margin-right: 0.3em;
+  }
+  .orch-options {
+    grid-template-columns: repeat(2, 1fr);
+    font-size: 15px;
+  }
+  .orch-mini {
+    width: min(26vw, 16svh);
+  }
+  .orch-mini > span + span {
+    font-size: 12px;
+  }
+  .orch-hint {
+    font-size: 14px;
+    margin-bottom: 1.35svh;
+  }
+  .orch-checks h2 {
+    max-width: 10em;
+  }
+  .orch-lineup .fruit-pin {
+    width: min(48vw, 32svh);
+    top: 54%;
+  }
+  .orch-lineup .fruit-word {
+    font-size: min(var(--word), 15svh);
+    top: 6%;
+  }
+  .orch-side {
+    width: 24vw;
+    top: 64%;
+    left: calc(50% + var(--offset) * 38% * var(--spread));
+  }
+  .orch-side:nth-of-type(1),
+  .orch-side:nth-of-type(4) {
+    display: none;
+  }
+  .orch-carousel {
+    width: 100%;
+    gap: 2vw;
+    margin-bottom: 0.55em;
+  }
+  .orch-carousel button {
+    width: 40px;
+  }
+  .orch-carousel > div h3 {
+    font-size: 1.25em;
+  }
+  .orch-carousel > div p,
+  .orch-carousel + p {
+    font-size: 0.92em;
+  }
+  .orch-scene {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2vh;
+    padding: calc(var(--bar) + var(--edge) + 3svh) 7vw 6svh;
+  }
+  .orch-day h2 {
+    position: static;
+  }
+  .orch-scene .orch-visual {
+    width: 100%;
+    height: 42svh;
+    min-height: 248px;
+    flex: none;
+  }
+  .orch-day:nth-child(even) .orch-visual {
+    order: 0;
+  }
+  .orch-scene .fruit-pin {
+    width: min(34svh, 58vw);
+    top: 57%;
+  }
+  .orch-day .orch-clock {
+    font-size: min(27vw, 15svh);
+  }
+  .orch-copy {
+    width: 100%;
+  }
+  .orch-copy .thought,
+  .orch-team .thought {
+    font-size: clamp(16px, 4.25vw, 22px);
+    margin-bottom: 0.8em;
+  }
+  .orch-copy p,
+  .orch-answers p {
+    font-size: clamp(15px, 3.85vw, 19px);
+  }
+  .orch-team {
+    flex-direction: column-reverse;
+    gap: 0;
+    padding-top: calc(var(--bar) + var(--edge));
+    height: max(100svh, 650px);
+  }
+  .orch-team .fruit-pin {
+    width: min(36vw, 22svh);
+    top: 49%;
+  }
+  .orch-team .orch-copy {
+    min-height: 32svh;
+  }
+  .orch-team h2 {
+    max-width: none;
+    font-size: min(8.3vw, 5.6svh);
+  }
+  .orch-team li {
+    margin: 0.42em 0;
+  }
+  .orch-team li button {
+    font-size: clamp(18px, 4.6vw, 24px);
+  }
+  .orch-team .orch-visual {
+    height: 43svh;
+  }
+  .orch-helper {
+    width: min(24vw, 14svh);
+    top: calc(46% + var(--sy) * 27% * var(--split));
+  }
+  .orch-helper > span + span {
+    font-size: 12px;
+  }
+  .orch-review .orch-visual {
+    height: 37svh;
+  }
+  .orch-sample {
+    top: 0;
+    gap: 0.62em;
+  }
+  .orch-review .fruit-pin {
+    width: min(43vw, 22svh);
+    top: 70%;
+  }
+  .orch-review h3 {
+    font-size: 1.23em;
+    margin-top: 0.6em;
+  }
+  .orch-questions {
+    padding-inline: 5vw;
+  }
+  .orch-questions .orch-visual {
+    min-height: 130px;
+    height: 21svh;
+    display: flex;
+    align-items: center;
+    justify-content: start;
+  }
+  .orch-questions .orch-visual h2 {
+    align-self: center;
+    padding: 0;
+    font-size: 9vw;
+  }
+  .orch-questions .fruit-pin {
+    width: min(39vw, 21svh);
+    left: 80%;
+    top: 48%;
+  }
+  .orch-answers {
+    width: 100%;
+  }
+  .orch-answers h3 {
+    font-size: clamp(17px, 4.42vw, 23px);
+  }
+  .orch-end-art .fruit-pin {
+    top: 59%;
+    width: min(32svh, 64vw);
+  }
+  .orch-end-art .fruit-word {
+    transform: translateY(-1.1em);
+  }
+  .orch-join {
+    gap: 0.35em;
+  }
+  .orch-join a {
+    font-size: 1.1em;
+  }
+  .orchard footer {
+    justify-content: center;
+    font-size: 14px;
+  }
+}
+@media (max-height: 610px) and (orientation: landscape) {
+  .orchard {
+    --bar: 42px;
+    --edge: 6px;
+    --fruit: min(44svh, 31vw);
+  }
+  .orch-hero,
+  .orch-checks {
+    height: max(100svh, 365px);
+    min-height: 365px;
+    padding: 55px 3vw 8px;
+  }
+  .orch-intro h1,
+  .orchard h2 {
+    font-size: min(5vw, 8.4svh);
+  }
+  .orch-intro p {
+    font-size: 14px;
+    max-width: none;
+    margin-top: 5px;
+  }
+  .orch-swap.orch-dark {
+    height: 45px;
+    padding: 0.36em 0.45em 0.36em 1em;
+    font-size: 14px;
+  }
+  .orch-shortcuts,
+  .orch-functions {
+    min-height: 45px;
+    font-size: 12px;
+  }
+  .orch-hint {
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+  .orch-baseline {
+    display: flex;
+  }
+  .orch-controls {
+    width: 52vw;
+  }
+  .orch-shortcuts {
+    flex-direction: column;
+    gap: 0;
+    align-items: start;
+  }
+  .orch-lineup .fruit-pin {
+    width: 37svh;
+  }
+  .orch-carousel > div p {
+    font-size: 14px;
+    margin: 0;
+  }
+  .orch-carousel > div h3 {
+    font-size: 19px;
+  }
+  .orch-carousel + p {
+    font-size: 13px;
+  }
+  .orch-play .fruit-word {
+    transform: translateY(-0.2em);
+    font-size: min(var(--word), 31svh);
+  }
+  .orch-team {
+    min-height: 550px;
+  }
+}
+@media (max-width: 355px) {
+  .orch-functions {
+    gap: 0;
+  }
+  .orch-shortcuts {
+    gap: 0.4em;
+    font-size: 12px;
+  }
+  .orch-swap.orch-dark {
+    font-size: 12px;
+  }
+  .orch-swap input {
+    font-size: 1.12em;
+  }
+  .orch-swap .orch-submit {
+    padding-inline: 0.8em;
+  }
+}
+.orchard.still-film * {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.orchard) {
+    scroll-behavior: auto;
+  }
+  .orchard * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* The local test banner belongs to the workspace, outside the public demo. */
+body:has(.orchard) > .local-note {
+  display: none;
+}
+.orchard .orch-intro h1,
+.orchard .orch-intro .j-type {
+  font-weight: 400;
+}
+.orchard .j-type {
+  line-height: inherit;
+  letter-spacing: inherit;
+}
+.orchard .orch-team[data-part="1"] .thought {
+  visibility: hidden;
+}
+.orchard .fruit-word {
+  white-space: nowrap;
+}
+.orchard .orch-play .fruit-word {
+  scale: 1.03 1;
+}
+.orchard .orch-play .fruit-word:first-child {
+  animation-fill-mode: backwards;
+}
+@media (max-width: 740px), (max-aspect-ratio: 4/5) {
+  .orchard .orch-play .fruit-word {
+    scale: 1;
+  }
+  .orchard .orch-intro h1 {
+    font-size: min(9.4vw, 6.15svh);
+  }
+}
+
+.orchard .j-type {
+  word-spacing: 0.075em;
+}
+.orchard .orch-side .fruit-portrait-3d {
+  touch-action: pan-y;
+}
+.orchard .orch-mini[data-selected="true"] {
+  z-index: 7;
+}
+.orchard .orch-mini[data-moving="true"] > span + span {
+  opacity: 0.96;
+}
+.orchard .orch-mini:disabled {
+  cursor: default;
+}
+.orchard .orch-mini > span + span {
+  z-index: 1;
+}
+@media (max-width: 740px) {
+  .orchard .orch-mini > span + span {
+    max-width: 30vw;
+    padding-inline: 0.5em;
+  }
+  .orchard .orch-mini {
+    left: clamp(15vw, var(--left), 85vw);
+  }
+}

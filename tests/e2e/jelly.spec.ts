@@ -10,7 +10,7 @@ test("touch drag stretches a side fruit without swapping or scrolling", async ({
     viewport: { width: 390, height: 844 },
   });
   try {
-    await page.goto("/");
+    await page.goto("/demo");
     await expect(page.locator(".flip-nav button").first()).toBeEnabled();
     const lemon = page.getByRole("button", { name: "Choose lemon" });
     const box = (await lemon.boundingBox())!;
@@ -59,7 +59,7 @@ test("touch drag stretches a side fruit without swapping or scrolling", async ({
 test("Fruit selection recolours the panel and dragging produces a directional trail", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/demo");
   const hero = page.locator(".opening");
   const fruit = hero.getByRole("button", { name: "Change jelly fruit" });
   await expect(page.locator(".flip-nav button").first()).toBeEnabled();
@@ -101,7 +101,7 @@ test("Fruit selection recolours the panel and dragging produces a directional tr
 test("Probe fruit stretches and swaps, and the title ripples without moving controls", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/demo");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const fruit = page.getByRole("button", { name: "Change jelly fruit" });
   await expect(fruit).toBeVisible();
