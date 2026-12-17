@@ -291,7 +291,7 @@ function Unit({
   }, [gl, rig, invalidate, ready, lost]);
   useEffect(() => {
     if (visible) invalidate();
-  }, [visible, invalidate]);
+  }, [visible, rotation, shelf, temp, warning, invalidate]);
   useFrame(({ camera, performance }, delta) => {
     if (!visible) return;
     const { x, y, zoom, open, scan } = rig.current;

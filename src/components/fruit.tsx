@@ -1,55 +1,124 @@
 "use client";
 import { useId, useRef, useState, useEffect, type PointerEvent } from "react";
 
-// The crown, face and body move on separate springs. The lower rim stays
-// anchored while the top stretches toward the pointer.
+export const flavours = ["strawberry", "orange", "kiwi", "lemon"] as const;
+type Flavour = (typeof flavours)[number];
+const shapes = {
+  strawberry: {
+    skin: "#fa214a",
+    deep: "#b30736",
+    glow: "#ffa6ac",
+    path: "M160 65C266 29 314 125 259 206C227 254 191 297 157 297C121 297 84 252 56 205C7 123 50 30 160 65Z",
+  },
+  orange: {
+    skin: "#ff891a",
+    deep: "#d14b05",
+    glow: "#ffda81",
+    path: "M160 55C231 49 285 102 285 173C285 246 226 293 160 293C88 293 35 243 35 173C35 105 90 49 160 55Z",
+  },
+  kiwi: {
+    skin: "#8ccf22",
+    deep: "#29812e",
+    glow: "#eeff92",
+    path: "M160 45C232 45 286 102 286 171C286 240 232 297 160 297C90 297 34 240 34 171C34 102 90 45 160 45Z",
+  },
+  lemon: {
+    skin: "#ffdc16",
+    deep: "#e59103",
+    glow: "#fff8a5",
+    path: "M35 158C54 105 85 69 158 69C222 69 264 100 284 150C290 164 307 157 307 178C307 199 289 192 282 206C256 257 214 278 151 274C93 273 52 246 34 198C29 186 12 194 12 175C12 157 29 167 35 158Z",
+  },
+};
+
+const copies = 7;
+
 export function Fruit({
   onSwap,
+  flavour,
   still = false,
+  pick = false,
 }: {
-  onSwap?: () => void;
+  onSwap?: (next: Flavour) => void;
+  flavour?: Flavour;
   still?: boolean;
+  pick?: boolean;
 }) {
+  const [local, change] = useState<Flavour>("strawberry");
+  const kind = flavour ?? local;
   const id = useId().replace(/[^a-z0-9]/gi, "");
   const paint = (name: string) => "url(#" + id + name + ")";
   const node = useRef<HTMLButtonElement>(null);
   const drag = useRef<{ x: number; y: number; pointer: number } | null>(null);
   const pulled = useRef(false);
-  const [color, change] = useState(0);
   const elastic = useRef<Animation | null>(null);
-  const skin = ["#fa3158", "#ff8219", "#72c426"][color];
-  const deep = ["#ae0d43", "#d14307", "#08774e"][color];
-  const glow = ["#ffb3ae", "#ffdf7e", "#edff9a"][color];
+  const { skin, deep, glow, path } = shapes[kind];
+
   useEffect(() => {
-    if (still) elastic.current?.cancel();
-  }, [still]);
+    const el = node.current!;
+    function clear() {
+      elastic.current?.cancel();
+      drag.current = null;
+      el.removeAttribute("data-drag");
+      for (const key of [
+        "--pull",
+        "--lift",
+        "--trail-x",
+        "--trail-y",
+        "--reach",
+        "--look-x",
+        "--look-y",
+      ])
+        el.style.removeProperty(key);
+      for (const child of el.querySelectorAll(".fruit-mini")) {
+        for (const animation of child.getAnimations()) animation.cancel();
+      }
+    }
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    reduce.addEventListener("change", clear);
+    return () => {
+      reduce.removeEventListener("change", clear);
+      clear();
+    };
+  }, [kind, still]);
   function motion() {
     return !still && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
   function move(e: PointerEvent<HTMLButtonElement>) {
-    if (!motion()) return;
     const el = e.currentTarget;
+    const origin = drag.current;
+    const dx = origin ? e.clientX - origin.x : 0;
+    const dy = origin ? e.clientY - origin.y : 0;
+    const length = Math.hypot(dx, dy);
+    if (origin && origin.pointer !== e.pointerId) return;
+    if (length > 7) pulled.current = true;
+    if (!motion()) return;
     const rect = el.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width - 0.5,
       y = (e.clientY - rect.top) / rect.height - 0.5;
     el.style.setProperty("--look-x", Math.max(-9, Math.min(9, x * 22)) + "px");
     el.style.setProperty("--look-y", Math.max(-7, Math.min(7, y * 19)) + "px");
-    if (!drag.current || drag.current.pointer !== e.pointerId) return;
-    const dx = (e.clientX - drag.current.x) / rect.width,
-      dy = (e.clientY - drag.current.y) / rect.height;
-    if (Math.hypot(dx, dy) > 0.035) pulled.current = true;
-    const a = Math.tanh(dx * 2),
-      b = Math.tanh(dy * 2);
-    el.style.setProperty("--pull", a + "");
-    el.style.setProperty("--lift", b + "");
+    if (!origin) return;
+    el.style.setProperty("--pull", String(Math.tanh((dx * 2) / rect.width)));
+    el.style.setProperty("--lift", String(Math.tanh((dy * 2) / rect.height)));
+    // Start just inside the skin, then fan out along the actual pull vector.
+    const reach = Math.min(1, Math.max(0, (length - 8) / (rect.width * 0.35)));
+    const distance = length + reach * rect.width * 0.38;
+    el.style.setProperty("--trail-x", (dx / (length || 1)) * distance + "px");
+    el.style.setProperty("--trail-y", (dy / (length || 1)) * distance + "px");
+    el.style.setProperty("--reach", String(reach));
+    el.toggleAttribute("data-drag", length > 8);
   }
   function release() {
     const el = node.current;
-    if (!el) return;
+    if (!el || !drag.current) return;
     drag.current = null;
     el.style.removeProperty("--pull");
     el.style.removeProperty("--lift");
-    if (!motion()) return;
+    el.removeAttribute("data-drag");
+    el.style.removeProperty("--reach");
+    if (motion()) bounce(el);
+  }
+  function bounce(el: HTMLButtonElement) {
     elastic.current?.cancel();
     elastic.current = el.querySelector(".fruit-body")!.animate(
       [
@@ -68,20 +137,25 @@ export function Fruit({
       ref={node}
       className="fruit-toy"
       type="button"
-      aria-label="Change jelly fruit"
-      title="Tap to change fruit or drag to stretch"
-      data-flavour={["berry", "orange", "lime"][color]}
+      aria-label={pick ? "Choose " + kind : "Change jelly fruit"}
+      aria-describedby={id + "hint"}
+      title={kind + " · Tap to swap or drag to stretch"}
+      data-flavour={kind}
       onPointerDown={(e) => {
-        if (!e.isPrimary || e.button !== 0) return;
+        if (!e.isPrimary || e.button !== 0 || drag.current) return;
         drag.current = { x: e.clientX, y: e.clientY, pointer: e.pointerId };
         pulled.current = false;
         e.currentTarget.setPointerCapture(e.pointerId);
       }}
       onPointerMove={move}
-      onPointerUp={release}
-      onPointerCancel={release}
-      onLostPointerCapture={() => {
-        if (drag.current) release();
+      onPointerUp={(e) => {
+        if (e.pointerId === drag.current?.pointer) release();
+      }}
+      onPointerCancel={(e) => {
+        if (e.pointerId === drag.current?.pointer) release();
+      }}
+      onLostPointerCapture={(e) => {
+        if (e.pointerId === drag.current?.pointer) release();
       }}
       onPointerLeave={(e) => {
         e.currentTarget.style.removeProperty("--look-x");
@@ -89,11 +163,16 @@ export function Fruit({
       }}
       onClick={(e) => {
         if (e.detail && pulled.current) return;
-        if (!e.detail) release();
-        change((v) => (v + 1) % 3);
-        onSwap?.();
+        const next = pick
+          ? kind
+          : flavours[(flavours.indexOf(kind) + 1) % flavours.length];
+        if (onSwap) onSwap(next);
+        else change(next);
       }}
     >
+      <span id={id + "hint"} className="sr-only">
+        {kind}. Tap to swap or drag to stretch.
+      </span>
       <svg aria-hidden="true" viewBox="0 0 320 320" className="fruit-body">
         <defs>
           <radialGradient id={id + "body"} cx=".37" cy=".33" r=".69">
@@ -121,110 +200,209 @@ export function Fruit({
             <stop offset="1" stopColor="#150d1e" />
           </radialGradient>
         </defs>
-        <path
-          d="M160 64 C245 41 300 105 287 187 C278 249 221 293 156 294 C77 295 25 234 31 158 C36 92 83 44 160 64Z"
-          fill={paint("body")}
-          stroke={skin}
-          strokeWidth="3"
-        />
-        <path
-          d="M160 68 C243 45 293 110 282 182 C273 249 218 289 155 289 C88 289 30 234 36 158 C41 92 86 49 160 68Z"
-          fill={paint("glass")}
-          stroke="white"
-          strokeOpacity=".38"
-          strokeWidth="3"
-        />
-        <path
-          d="M53 188 Q92 258 183 250 Q245 242 275 191 Q253 275 162 281 Q75 278 53 188"
-          fill={glow}
-          opacity=".32"
-        />
-        <path
-          d="M48 145 Q56 91 111 79 Q129 78 126 87 Q68 109 58 148 Q49 159 48 145"
-          fill="white"
-          opacity=".94"
-        />
-        <ellipse cx="51" cy="165" rx="5" ry="8" fill="white" opacity=".75" />
-        <path
-          d="M226 82 Q278 103 279 159"
-          fill="none"
-          stroke="white"
-          strokeWidth="5"
-          strokeLinecap="round"
-          opacity=".64"
-        />
-        <path
-          d="M181 281 Q227 275 251 239"
-          stroke="white"
-          strokeWidth="4"
-          strokeLinecap="round"
-          fill="none"
-          opacity=".45"
-        />
-        <g className="fruit-crown">
+        <g id={id + "portrait"} key={kind} className="fruit-portrait">
           <path
-            d="M157 74 Q108 88 90 37 Q144 20 157 65 Q167 9 228 18 Q222 77 165 75 Q186 82 202 99 Q166 109 155 80 Q143 104 111 94 Q125 77 157 74"
-            fill={paint("leaf")}
-            stroke="#188447"
-            strokeWidth="2"
+            d={path}
+            fill={paint("body")}
+            stroke={kind === "kiwi" ? "#93602c" : deep}
+            strokeWidth={kind === "kiwi" ? 13 : 3}
           />
           <path
-            d="M103 43 Q123 40 136 48 M173 47 Q183 27 213 26"
-            fill="none"
+            d={path}
+            transform="translate(6.4 7) scale(.96)"
+            fill={paint("glass")}
             stroke="white"
-            strokeWidth="4"
-            strokeLinecap="round"
-            opacity=".82"
+            strokeOpacity=".5"
+            strokeWidth="3"
           />
-        </g>
-        <g className="fruit-face">
-          {[115, 205].map((x) => (
-            <g key={x}>
-              <ellipse cx={x} cy="171" rx="14" ry="21" fill={paint("eye")} />
-              <ellipse cx={x - 4} cy="162" rx="5" ry="7" fill="white" />
-              <circle cx={x + 6} cy="179" r="2.6" fill="white" opacity=".87" />
-            </g>
-          ))}
-          <path
-            d="M147 191 Q160 207 173 191"
-            stroke="#351527"
-            strokeWidth="6"
-            strokeLinecap="round"
-            fill="none"
-          />
-          {[86, 234].map((x) => (
-            <ellipse
-              key={x}
-              cx={x}
-              cy="196"
-              rx="15"
-              ry="8"
-              fill="#ffe9c6"
-              opacity=".48"
+          {kind === "kiwi" && (
+            <>
+              <circle cx="160" cy="171" r="105" fill="#cbf259" opacity=".52" />
+              <circle cx="160" cy="171" r="62" fill="#ffffbc" opacity=".75" />
+              {Array.from({ length: 32 }, (_, i) => (
+                <g key={i} transform={"rotate(" + i * 11.25 + " 160 171)"}>
+                  <path
+                    d="M156 118L160 64L164 118Z"
+                    fill="#f9ffb7"
+                    opacity=".5"
+                  />
+                  <ellipse
+                    cx="160"
+                    cy={i % 2 ? 83 : 91}
+                    rx="3.9"
+                    ry="8"
+                    fill="#433f22"
+                  />
+                </g>
+              ))}
+            </>
+          )}
+          {kind === "strawberry" &&
+            [
+              [87, 112],
+              [129, 123],
+              [181, 114],
+              [229, 111],
+              [65, 155],
+              [250, 151],
+              [114, 223],
+              [154, 237],
+              [199, 223],
+              [156, 266],
+              [92, 188],
+              [225, 190],
+            ].map(([x, y]) => (
+              <g
+                key={x}
+                transform={
+                  "translate(" +
+                  x +
+                  " " +
+                  y +
+                  ") rotate(" +
+                  (160 - x) * 0.22 +
+                  ")"
+                }
+              >
+                <ellipse rx="5" ry="8" fill="#b81237" opacity=".58" />
+                <ellipse cy="2" rx="3.6" ry="6" fill="#ffe590" />
+              </g>
+            ))}
+          {kind === "orange" && (
+            <path
+              d="M85 130l3 1m-21 25l1 3m60-45l3 2m92 3l3 2m16 23l2 3m-48 96l2 2m-59 10l2 2m-34-26l2 2"
+              stroke="#ffd994"
+              strokeWidth="6"
+              strokeLinecap="round"
             />
-          ))}
-        </g>
-        {[
-          [78, 132, 4],
-          [228, 122, 3],
-          [240, 136, 6],
-          [98, 221, 4],
-          [210, 241, 5],
-          [118, 251, 3],
-          [194, 115, 2],
-        ].map(([x, y, r]) => (
-          <circle
-            key={x}
-            cx={x}
-            cy={y}
-            r={r}
-            fill={glow}
+          )}
+          <path
+            d={
+              kind === "lemon"
+                ? "M68 144Q88 100 142 92"
+                : kind === "strawberry"
+                  ? "M55 134Q58 87 104 81"
+                  : "M62 131Q75 90 117 78"
+            }
             stroke="white"
-            strokeOpacity=".7"
-            opacity=".62"
+            strokeWidth="12"
+            opacity=".9"
+            fill="none"
+            strokeLinecap="round"
           />
-        ))}
+          <path
+            d="M225 94Q249 105 255 125"
+            stroke="white"
+            strokeWidth="6"
+            opacity=".7"
+            fill="none"
+            strokeLinecap="round"
+          />
+          <path
+            d={path}
+            fill="none"
+            stroke="white"
+            strokeDasharray="80 710"
+            strokeDashoffset="-325"
+            strokeOpacity=".42"
+            strokeWidth="5"
+            transform="translate(12.8 14) scale(.92)"
+            strokeLinecap="round"
+          />
+          {kind === "strawberry" && (
+            <g className="fruit-crown">
+              <path
+                d="M155 63 Q137 22 158 8 Q182 17 169 59 Q219 22 249 52 Q225 75 190 69 Q211 77 216 104 Q181 104 162 77 Q146 105 109 104 Q113 84 133 71 Q89 78 72 47 Q119 27 155 63"
+                fill={paint("leaf")}
+                stroke="#138343"
+                strokeWidth="2"
+              />
+              <path
+                d="M93 49Q112 47 127 54M184 57Q205 45 223 49"
+                fill="none"
+                stroke="white"
+                strokeWidth="4"
+                strokeLinecap="round"
+              />
+            </g>
+          )}
+          {(kind === "lemon" || kind === "orange") && (
+            <g className="fruit-crown">
+              <path
+                d="M158 73 Q161 4 239 16 Q226 83 158 73"
+                fill={paint("leaf")}
+                stroke="#167443"
+                strokeWidth="2"
+              />
+              <path
+                d="M174 49Q190 26 218 25"
+                stroke="white"
+                strokeWidth="5"
+                fill="none"
+                strokeLinecap="round"
+              />
+              <path
+                d="M158 72Q157 47 137 35"
+                stroke="#488529"
+                strokeWidth="10"
+                fill="none"
+                strokeLinecap="round"
+              />
+            </g>
+          )}
+          <g className="fruit-face">
+            {[115, 205].map((x) => (
+              <g key={x}>
+                <ellipse cx={x} cy="171" rx="14" ry="21" fill={paint("eye")} />
+                <ellipse cx={x - 4} cy="162" rx="5" ry="7" fill="white" />
+                <circle
+                  cx={x + 6}
+                  cy="179"
+                  r="2.6"
+                  fill="white"
+                  opacity=".87"
+                />
+              </g>
+            ))}
+            <path
+              d="M147 191 Q160 207 173 191"
+              stroke="#351527"
+              strokeWidth="6"
+              strokeLinecap="round"
+              fill="none"
+            />
+            {[86, 234].map((x) => (
+              <ellipse
+                key={x}
+                cx={x}
+                cy="196"
+                rx="15"
+                ry="8"
+                fill={kind === "strawberry" ? "#ffe9c6" : "#ff7e6b"}
+                opacity=".48"
+              />
+            ))}
+          </g>
+        </g>
       </svg>
+      <span className="fruit-trail" aria-hidden="true">
+        {Array.from({ length: copies }, (_, i) => (
+          <svg
+            key={i}
+            className="fruit-mini"
+            viewBox="0 0 320 320"
+            style={
+              {
+                "--part": 0.52 + i * 0.095,
+                "--size": 1 - i * 0.103,
+                "--tilt": (i % 2 ? -1 : 1) * (5 + i * 3) + "deg",
+              } as React.CSSProperties
+            }
+          >
+            <use href={"#" + id + "portrait"} />
+          </svg>
+        ))}
+      </span>
     </button>
   );
 }

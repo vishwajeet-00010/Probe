@@ -910,6 +910,12 @@
 .fridge-demo button {
   margin: auto;
   font-size: 13px;
+  justify-content: center;
+  min-width: 142px;
+  background: #ffffffb5;
+  box-shadow: var(--shine);
+  border-radius: 30px;
+  padding: 0 14px;
 }
 .stage {
   position: relative;
@@ -920,9 +926,6 @@
 .stage.active img,
 .stage.still > div {
   opacity: 0;
-}
-.fridge-demo:has(.stage.still) button {
-  visibility: hidden;
 }
 .storage {
   background: #ffbb62;
@@ -940,23 +943,38 @@
   color: #8d1826;
 }
 .freshness button {
-  position: static;
+  width: 100%;
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  margin-top: 0;
 }
-.freshness button span {
-  position: absolute;
-  top: 22%;
-  height: 56%;
-  left: 20%;
-  width: 60%;
-  display: grid;
-  place-items: center;
+.berry-caption {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
 }
-.freshness button img {
+.berry-frame {
+  position: relative;
+  flex: 1;
+  min-height: 118px;
+  transition: transform 0.48s cubic-bezier(0.2, 1.4, 0.34, 1);
+}
+.freshness button[aria-pressed="true"] .berry-frame {
+  transform: rotate(18deg) scale(0.96);
+}
+.berry-frame img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
+  transition: opacity 0.26s ease-in-out;
+}
+.freshness button[aria-pressed="true"] img:first-child,
+.freshness button[aria-pressed="false"] img:last-child {
+  opacity: 0;
 }
 .hygiene {
   background: #bfeab5;
@@ -1536,9 +1554,11 @@
     font-size: 13px;
     text-align: left;
   }
-  .freshness button span {
-    height: 47%;
-    top: 24%;
+  .berry-caption {
+    min-height: 52px;
+  }
+  .berry-caption svg {
+    flex-shrink: 0;
   }
   .route-grid {
     grid-template-columns: 28% 72%;

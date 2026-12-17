@@ -9,11 +9,28 @@ import { Art } from "./art";
 import { ScrollSequence, seekFrame } from "./scroll-sequence";
 import { outOfRange } from "@/lib/domain";
 import type { Rig } from "./sequence";
+const defaults = { temp: 3.2, limit: 5, days: 1, food: 0 };
 export function InteractiveBento({ still }: { still: boolean }) {
-  const [temp, setTemp] = useState(3.2),
-    [limit, setLimit] = useState(5),
-    [days, setDays] = useState(1),
-    [food, setFood] = useState(0);
+  const [temp, setTemp] = useState(defaults.temp),
+    [limit, setLimit] = useState(defaults.limit),
+    [days, setDays] = useState(defaults.days),
+    [food, setFood] = useState(defaults.food);
+  const [resets, setResets] = useState(0);
+  const [confirmed, confirmReset] = useState(false);
+  function resetFridge() {
+    setRotation(0);
+    setTemp(defaults.temp);
+    setLimit(defaults.limit);
+    setDays(defaults.days);
+    setFood(defaults.food);
+    setResets((n) => n + 1);
+    confirmReset(true);
+  }
+  useEffect(() => {
+    if (!confirmed) return;
+    const timer = window.setTimeout(() => confirmReset(false), 1500);
+    return () => clearTimeout(timer);
+  }, [resets, confirmed]);
   const [rotation, setRotation] = useState(0),
     [open, lift] = useState(false),
     [cut, slice] = useState(false),
@@ -60,6 +77,7 @@ export function InteractiveBento({ still }: { still: boolean }) {
             <span style={{ height: ((temp + 2) * 100) / 14 + "%" }} />
           </div>
           <Simulator
+            key={resets}
             {...{
               temp,
               setTemp,
@@ -82,10 +100,14 @@ export function InteractiveBento({ still }: { still: boolean }) {
               shelf={food}
             />
             <button
-              onClick={() => setRotation(0)}
-              aria-label="Reset fridge rotation"
+              type="button"
+              onClick={resetFridge}
+              aria-label="Reset fridge rotation and settings"
             >
-              <RotateCw size={16} /> Reset
+              {confirmed ? <Check size={16} /> : <RotateCw size={16} />}
+              <span aria-live="polite">
+                {confirmed ? "Fridge reset" : "Reset fridge"}
+              </span>
             </button>
           </div>
         </div>
@@ -98,11 +120,18 @@ export function InteractiveBento({ still }: { still: boolean }) {
         </div>
         <div className="tile freshness">
           <h3>Freshness</h3>
-          <button onClick={() => slice(!cut)} aria-pressed={cut}>
-            <motion.span animate={{ rotate: cut ? 205 : 0 }}>
-              <Art name={cut ? "slice" : "berry"} />
-            </motion.span>
-            {cut ? "Check the use-by date" : "Turn the berry"} <RotateCw />
+          <button
+            type="button"
+            onClick={() => slice((v) => !v)}
+            aria-pressed={cut}
+          >
+            <span className="berry-frame" aria-hidden="true">
+              <Art name="berry" />
+              <Art name="slice" />
+            </span>
+            <span className="berry-caption">
+              {cut ? "Check the use-by date" : "Turn the berry"} <RotateCw />
+            </span>
           </button>
         </div>
         <div className="tile hygiene">

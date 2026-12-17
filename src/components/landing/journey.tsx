@@ -12,7 +12,7 @@ import {
   ScanLine,
 } from "lucide-react";
 import { JellyType } from "@/components/jelly";
-import { Fruit } from "../fruit";
+import { Fruit, flavours } from "../fruit";
 import { Art, Device, Layer } from "./art";
 import { chapters, checkpoints, routeSteps } from "./scenes";
 import { ScrollSequence } from "./scroll-sequence";
@@ -21,7 +21,8 @@ import { SpatialCarousel } from "./spatial";
 import { InteractiveBento } from "./bento";
 
 function Opening({ pause, toggle }: { pause: boolean; toggle: () => void }) {
-  const [fruit, swap] = useState(0);
+  const [fruit, swap] = useState<(typeof flavours)[number]>("strawberry");
+  const others = flavours.filter((name) => name !== fruit);
   return (
     <section className="opening" data-fruit={fruit} id="overview">
       <Layer name="field">
@@ -32,26 +33,25 @@ function Opening({ pause, toggle }: { pause: boolean; toggle: () => void }) {
           <JellyType>Freshness</JellyType>
         </div>
       </Layer>
-      <Layer name="far">
-        <Art name="mint" eager />
-      </Layer>
+      {(["near", "far", "citrus"] as const).map((position, i) => (
+        <Layer key={position} name={position}>
+          <Fruit pick flavour={others[i]} still={pause} onSwap={swap} />
+        </Layer>
+      ))}
       <Layer name="sprig">
         <Art name="mint" eager />
       </Layer>
-      <Layer name="near">
-        <Art name="berry" eager />
-      </Layer>
-      <Layer name="citrus">
-        <Art name="orange" eager />
-      </Layer>
       <Layer name="detail">
-        <Art name="kiwi" eager />
+        <Art name="mint" eager />
       </Layer>
       <Layer name="pack">
         <div className="fruit-float">
-          <Fruit still={pause} onSwap={() => swap((n) => (n + 1) % 3)} />
+          <Fruit flavour={fruit} still={pause} onSwap={swap} />
         </div>
-        <span className="fruit-tip">Tap to swap · Drag to stretch</span>
+        <span className="fruit-tip">Tap to swap · Drag for mini fruit</span>
+        <span className="sr-only" aria-live="polite">
+          Current fruit: {fruit}
+        </span>
       </Layer>
       <Layer name="copy">
         <h1>

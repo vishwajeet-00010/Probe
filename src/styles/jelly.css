@@ -166,20 +166,53 @@
   --ink: #08372d;
 }
 .probe-jelly .opening {
-  --sorbet: #a9eacb;
-  --ice: #deffac;
+  --sorbet: #ff5868;
+  --ice: #ffbec5;
+  --juice: #881431;
+  color: #470d28;
   background: var(--sorbet);
 }
-.probe-jelly .opening[data-fruit="1"] {
-  --sorbet: #ffabb9;
-  --ice: #ffe19f;
+.probe-jelly .opening[data-fruit="orange"] {
+  --sorbet: #ff902e;
+  --ice: #ffe5ad;
+  --juice: #903707;
+  --hue: 43deg;
+  color: #4e200d;
 }
-.probe-jelly .opening[data-fruit="2"] {
-  --sorbet: #a7caff;
-  --ice: #b0f3ee;
+.probe-jelly .opening[data-fruit="kiwi"] {
+  --sorbet: #94e668;
+  --ice: #e4ffaf;
+  --juice: #14552f;
+  --hue: 112deg;
+  color: #073d25;
+}
+.probe-jelly .opening[data-fruit="lemon"] {
+  --sorbet: #ffda35;
+  --ice: #fff7be;
+  --juice: #684018;
+  --hue: 67deg;
+  color: #4f2e0c;
+}
+.probe-jelly .opening .ink-button {
+  background: linear-gradient(#ffffff26, transparent 60%), var(--juice);
+  border-color: var(--juice);
+}
+.probe-jelly .opening .intro-type {
+  text-shadow:
+    0 0.025em 0 #fff9,
+    0 0.052em 0.08em color-mix(in srgb, var(--juice) 32%, transparent);
+}
+.probe-jelly .opening :is(.plane-far, .plane-near, .plane-citrus) {
+  --gain: 0 !important;
+  rotate: 0deg;
+  pointer-events: auto;
+}
+.opening .plane:has(.fruit-toy[data-drag]) {
+  z-index: 8 !important;
 }
 .probe-jelly .opening .plane-field {
-  background: #fff1d4;
+  background: var(--sorbet);
+  transition: background-color 0.6s ease-out;
 }
 .probe-jelly .fruit-wash {
   position: absolute;
@@ -301,6 +334,7 @@
   white-space: nowrap;
 }
 .fruit-toy {
+  position: relative;
   display: block;
   width: 100%;
   aspect-ratio: 1;
@@ -315,6 +349,32 @@
 }
 .fruit-toy:active {
   cursor: grabbing;
+}
+.opening .fruit-toy {
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.fruit-trail {
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+}
+.fruit-mini {
+  position: absolute;
+  width: max(24%, 46px);
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  transform: translate(0, 0) rotate(0) scale(0);
+  transition: transform 0.36s ease-in;
+}
+.fruit-toy[data-drag] .fruit-mini {
+  transform: translate(
+      calc(var(--trail-x) * var(--part)),
+      calc(var(--trail-y) * var(--part))
+    )
+    rotate(var(--tilt)) scale(calc(var(--reach) * var(--size)));
+  transition: transform 0.08s linear;
 }
 .fruit-body {
   width: 100%;
@@ -339,18 +399,6 @@
 }
 .fruit-toy:hover .fruit-crown {
   transform: rotate(-13deg);
-}
-.fruit-toy[data-flavour="orange"] .fruit-crown {
-  transform: rotate(22deg) scale(0.84);
-}
-.fruit-toy[data-flavour="lime"] .fruit-crown {
-  transform: rotate(-29deg) scale(1.08);
-}
-.fruit-toy[data-flavour="lime"] .fruit-body {
-  scale: 1.04 0.94;
-}
-.fruit-toy[data-flavour="orange"] .fruit-body {
-  scale: 0.93 1.02;
 }
 .fruit-float:before,
 .fruit-float:after,
@@ -380,12 +428,6 @@
   left: 95%;
   top: 61%;
   width: 5%;
-}
-.opening[data-fruit="1"] .fruit-float {
-  --hue: 40deg;
-}
-.opening[data-fruit="2"] .fruit-float {
-  --hue: 115deg;
 }
 .fruit-float:before,
 .fruit-float:after {
@@ -685,8 +727,18 @@ html:not(.dark) .probe-jelly .shell {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .fruit-float .fruit-body {
+  .opening .fruit-body {
     animation: fruit-bob 4s ease-in-out infinite;
+  }
+  .opening .plane-near .fruit-body {
+    animation-delay: -1.7s;
+  }
+  .opening .plane-citrus .fruit-body {
+    animation-delay: -2.6s;
+  }
+  .opening .fruit-portrait {
+    transform-origin: center;
+    animation: fruit-pop 0.52s ease-out;
   }
   .fruit-float:before,
   .fruit-float:after,

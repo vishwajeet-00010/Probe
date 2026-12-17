@@ -72,6 +72,20 @@ test("camera controls and story lead to the storage simulator", async ({
     await page.getByRole("button", { name: "Reset fridge rotation" }).click();
     await expect(stage).toHaveAttribute("aria-valuenow", "0");
   }
+  await page.getByLabel("Storage temperature").fill("8");
+  await page.getByLabel("Upper alert limit").selectOption("3");
+  await page.getByLabel("Days in storage").fill("5");
+  await button("Dairy").click();
+  await page.locator(".lab .plot button").first().press("Enter");
+  await page.getByRole("button", { name: /Reset fridge/ }).click();
+  await expect(page.getByLabel("Storage temperature")).toHaveValue("3.2");
+  await expect(page.getByLabel("Upper alert limit")).toHaveValue("5");
+  await expect(page.getByLabel("Days in storage")).toHaveValue("1");
+  await expect(button("Fruit")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".lab .plot button").last()).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await button("Simulate excursion").click();
   await expect(page.locator(".alerts")).toContainText("Outside the demo range");
   await button("Open container").click();
@@ -80,6 +94,29 @@ test("camera controls and story lead to the storage simulator", async ({
     "1",
   );
   await button("Turn the berry").click();
+  await expect(page.locator(".berry-frame img").last()).toHaveCSS(
+    "opacity",
+    "1",
+  );
+  await expect(page.locator(".berry-frame img").last()).toHaveJSProperty(
+    "complete",
+    true,
+  );
+  await page
+    .locator(".tile.freshness")
+    .screenshot({ path: "test-results/turned.png" });
+  await page.locator(".berry-frame").click();
+  await expect(button("Turn the berry")).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  await expect(page.locator(".berry-frame img").first()).toHaveCSS(
+    "opacity",
+    "1",
+  );
+  await page
+    .locator(".tile.freshness")
+    .screenshot({ path: "test-results/whole.png" });
   await page.getByLabel("Worktop cleaned").check();
   await button("Create sample report").click();
   await expect(page.locator(".sample-slip")).toContainText(
@@ -165,6 +202,8 @@ test("fallback, accessible names, reduced motion and small screens", async ({
   await expect(page.locator(".lab [role=status]")).toContainText(
     "Temperature alert",
   );
+  await page.getByRole("button", { name: /Reset fridge/ }).click();
+  await expect(page.getByLabel("Storage temperature")).toHaveValue("3.2");
 });
 
 test("mobile touch controls, reverse frame seeking and landscape navigation", async ({

@@ -76,7 +76,8 @@ export function JellyFeedback() {
       const node = e.target.closest(interactive);
       if (
         !node ||
-        node.closest(".fruit-toy") ||
+        node.closest(".fruit-toy, .freshness button, .fridge-demo") ||
+        node.matches(".tile.freshness,.tile.temperature") ||
         node.matches(".marker,.plot button,.skip-link")
       )
         return;
