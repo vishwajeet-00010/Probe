@@ -1,0 +1,75 @@
+.account-options {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.account-options label {
+  cursor: pointer;
+  font-size: 12px;
+}
+.account-options input {
+  accent-color: #075c40;
+  width: 16px;
+  height: 16px;
+}
+.login-email {
+  display: grid;
+  gap: 6px;
+  position: relative;
+  min-width: 0;
+}
+.email-menu {
+  position: absolute;
+  z-index: 4;
+  inset: calc(100% + 5px) 0 auto;
+  padding: 8px;
+  border-radius: 14px;
+  background: white;
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 32px #152e2024;
+}
+.email-menu small {
+  display: block;
+  line-height: 28px;
+  padding-left: 8px;
+}
+.email-menu button {
+  border-radius: 8px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 44px;
+  padding-inline: 9px;
+  width: 100%;
+  text-align: left;
+}
+.email-menu button span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.email-menu button svg {
+  flex-shrink: 0;
+}
+.email-menu button:hover,
+.email-menu button[aria-selected="true"] {
+  background: #e6f8e6;
+}
+.email-menu [role="listbox"] {
+  margin-right: 44px;
+}
+.forget-emails {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 44px;
+}
+.forget-emails button {
+  justify-content: center;
+}
+.forget-emails button:hover {
+  color: var(--red);
+  background: #ffede8;
+}

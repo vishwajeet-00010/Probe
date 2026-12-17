@@ -1,5 +1,4 @@
 "use client";
-import { StudioHeading } from "@/components/studio";
 import { useEffect, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import { clientAuth, firebaseConfigured } from "@/lib/firebase/client";
@@ -31,10 +30,11 @@ export function AdminSearch() {
     );
   return (
     <main id="main" className="marketing-main">
-      <StudioHeading
-        title="Probe internal administration"
-        description="Metadata-only organization search. Operational record content is not included."
-      />
+      <h1>Probe internal administration</h1>
+      <p className="muted">
+        Metadata-only organization search. Operational record content is not
+        included.
+      </p>
       <form
         className="toolbar"
         style={{ marginTop: 25 }}

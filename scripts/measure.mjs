@@ -50,9 +50,9 @@ try {
           );
       });
     });
-    await p.goto(new URL("/demo", server.url).href);
-    await p.waitForSelector(".opening", { timeout: 45000 });
-    await p.waitForTimeout(3000);
+    await p.goto(server.url);
+    await p.waitForSelector(".stage.active", { timeout: 45000 });
+    await p.waitForTimeout(1100);
     const stats = await p.evaluate(() => {
       const list = performance
         .getEntriesByType("resource")
@@ -60,22 +60,24 @@ try {
       const size = (arr) =>
         Math.round(arr.reduce((s, r) => s + r.encodedBodySize, 0) / 1024);
       return {
-        initialLCP: window.metrics.LCP,
-        largestOnLoad: window.metrics.largest,
         domMs: Math.round(
           performance.getEntriesByType("navigation")[0]
             .domContentLoadedEventEnd,
         ),
         jsKiB: size(list.filter((r) => r.name.endsWith(".js"))),
         resourcesKiB: size(list),
-        initialFrames: list.filter((r) => r.name.includes("/studio/open/"))
-          .length,
+        renderer: document
+          .querySelector("canvas")
+          .getContext("webgl2")
+          .getParameter(7937),
       };
     });
+    await p.locator(".stage").press("ArrowRight");
+    await p.getByLabel("Reset fridge rotation").click();
     const frames = await p.evaluate(async () => {
       let n = 0;
       const start = performance.now();
-      const el = document.querySelector(".opening");
+      const el = document.querySelector(".journey");
       return new Promise((resolve) => {
         function count(t) {
           n++;
@@ -92,19 +94,8 @@ try {
         requestAnimationFrame(count);
       });
     });
-    await p.getByRole("link", { name: "Explore Probe" }).click();
-    await p.waitForTimeout(1500);
-    await p.getByRole("link", { name: "Skip sequence" }).click();
-    await p.waitForTimeout(1500);
-    await p.waitForSelector(".model.ready", { timeout: 45000 });
-    await p.getByRole("button", { name: "Lift the lid" }).click();
     await p.locator("#simulator").evaluate((e) => e.scrollIntoView());
-    await p
-      .locator(".stage")
-      .evaluate((el) => el.scrollIntoView({ block: "center" }));
-    await p.waitForSelector(".stage.active", { timeout: 45000 });
-    await p.locator(".stage").press("ArrowRight");
-    await p.getByLabel("Reset fridge rotation").click();
+    await p.waitForTimeout(950);
     await p.getByRole("button", { name: "Dairy" }).click();
     await p.getByLabel("Storage temperature").press("ArrowRight");
     await p.waitForTimeout(1400);

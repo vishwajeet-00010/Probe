@@ -1,5 +1,4 @@
 "use client";
-import { JellyType } from "@/components/jelly";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -22,8 +21,7 @@ import {
   type Session,
 } from "@/lib/data";
 import type { Actor } from "@/types/domain";
-import { Field } from "./ui";
-import { AccountLayout } from "./studio";
+import { Brand, Field } from "./ui";
 
 /** Client-side gate for /app: Firebase Auth session -> organization membership. */
 export function AuthGate({
@@ -256,14 +254,13 @@ function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <AccountLayout mode="verify">
-      <div className="stack">
-        <h1>
-          <JellyType>{title}</JellyType>
-        </h1>
+    <main id="main" className="marketing-main">
+      <Brand />
+      <div className="stack" style={{ maxWidth: 520, marginTop: 40 }}>
+        <h1>{title}</h1>
         {children}
       </div>
-    </AccountLayout>
+    </main>
   );
 }
 

@@ -1,6 +1,5 @@
-import { JellyType } from "@/components/jelly";
 import { Apple, Carrot, Milk, Package, Thermometer } from "lucide-react";
-
+import Image from "next/image";
 import { History } from "../dashboard/temperature";
 import { outOfRange } from "@/lib/domain";
 const categories = [
@@ -54,7 +53,7 @@ export function Simulator({
     <div className="lab">
       <div className="kicker">Interactive simulation</div>
       <h2>
-        <JellyType>Test the limits.</JellyType>
+        Test the <em>limits.</em>
       </h2>
       <div className="categories">
         {categories.map(([Glyph, label], i) => (
@@ -68,7 +67,16 @@ export function Simulator({
           </button>
         ))}
       </div>
-
+      <div className="mini-unit" aria-hidden="true">
+        <Image alt="" src="/fridge.webp" width={120} height={120} />
+        <i
+          style={{
+            top: [25, 41, 57, 73][food] + "%",
+            borderColor: outside ? "#ad4035" : "#087755",
+          }}
+        />
+        <strong>{temp.toFixed(1)}°C</strong>
+      </div>
       <p>
         <b>{categories[food][2]}.</b> {categories[food][3]}
       </p>

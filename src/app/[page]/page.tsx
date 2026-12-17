@@ -1,4 +1,3 @@
-import { StudioHeading } from "@/components/studio";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -99,10 +98,6 @@ const content: Record<
       "This preview stores business details, team information and operational records in the configured backend.",
     sections: [
       [
-        "Remembered emails",
-        "When Remember email on this device is selected, Probe keeps up to four recent addresses in this browser after you sign out. Anyone using this browser can see the suggestions. Use the remove button next to an address to forget it. The list contains no passwords.",
-      ],
-      [
         "Where your records live",
         "Records are stored in Google Cloud Firestore under your business's workspace. Access is limited to signed-in, verified members of that business by security rules. Subscriptions are processed by RevenueCat.",
       ],
@@ -138,10 +133,15 @@ export default async function Page({
   if (page === "pricing")
     return (
       <MarketingLayout>
-        <StudioHeading
-          title="Simple plans. Your records stay yours."
-          description="Start with a 14-day Pro trial. No card required."
-        />
+        <div style={{ textAlign: "center", marginBottom: 45 }}>
+          <span className="eyebrow">ROOM FOR YOUR ROUTINE TO GROW</span>
+          <h1 style={{ fontSize: 44, margin: "15px 0" }}>
+            Simple plans. Your records stay yours.
+          </h1>
+          <p className="muted">
+            Start with a 14-day Pro trial. No card required.
+          </p>
+        </div>
         <div className="feature-grid">
           {[
             [
@@ -187,8 +187,9 @@ export default async function Page({
   if (!data) notFound();
   return (
     <MarketingLayout>
-      <StudioHeading title={data.title} description={data.intro} />
-      <article className="prose studio-guide">
+      <article className="prose">
+        <h1>{data.title}</h1>
+        <p className="muted">{data.intro}</p>
         {data.sections.map(([title, text]) => (
           <section key={title}>
             <h2>{title}</h2>

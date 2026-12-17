@@ -1,23 +1,13 @@
-import { Orchard } from "@/components/orchard/orchard";
-import "@/components/orchard/orchard.css";
-
+import { MarketingLayout } from "@/components/marketing";
+import { Journey } from "@/components/landing/journey";
+import { Showcase } from "@/components/landing/showcase";
+import "@fontsource/instrument-serif/latin-400-italic.css";
+import "./landing.css";
 export default function Page() {
   return (
-    <>
-      <link
-        rel="preload"
-        href="/bagel-latin.woff2"
-        as="font"
-        type="font/woff2"
-        crossOrigin="anonymous"
-      />
-      <link
-        rel="preload"
-        href="/orchard/strawberry.webp"
-        as="image"
-        type="image/webp"
-      />
-      <Orchard />
-    </>
+    <MarketingLayout home>
+      <Journey />
+      <Showcase />
+    </MarketingLayout>
   );
 }

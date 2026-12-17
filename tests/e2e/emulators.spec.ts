@@ -49,15 +49,15 @@ test("local Firebase owner creates a business and logs an excursion", async ({
   await page.getByLabel("History period").selectOption("1");
   await expect(page.getByLabel("Equipment history")).toHaveValue(/.+/);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole("button", { name: "Lift lid" }).click();
-  await expect(page.getByRole("button", { name: "Close lid" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Kitchen overview" }),
+  ).toBeVisible();
   await page.waitForTimeout(900);
   await page.screenshot({ path: "test-results/dashboard-phone.png" });
   expect
     .soft(await page.evaluate(() => document.documentElement.scrollWidth))
     .toBeLessThanOrEqual(390);
   await page.setViewportSize({ width: 1440, height: 940 });
-  await page.getByRole("button", { name: "Close lid" }).click();
   await page.waitForTimeout(900);
   await page.screenshot({ path: "test-results/dashboard.png" });
   for (const route of [
@@ -77,7 +77,7 @@ test("local Firebase owner creates a business and logs an excursion", async ({
     "onboarding",
   ]) {
     await page.goto("/app/" + route);
-    await expect(page.locator(".shell main .studio-banner h1")).toBeVisible();
+    await expect(page.locator(".shell main h1").first()).toBeVisible();
     if (route === "issues") {
       await page.getByLabel("Toggle dark mode").click();
       await page.waitForTimeout(900);
@@ -177,12 +177,10 @@ test("touch email suggestions work with motion reduced and WebGL unavailable", a
       });
     });
     await page.goto("/login");
-    await page.getByRole("button", { name: "Lift lid" }).tap();
-    await expect(page.locator(".studio-model img")).toHaveAttribute(
-      "src",
-      /95.webp/,
-    );
-    await expect(page.locator(".studio-model canvas")).toHaveCount(0);
+    await expect(
+      page.getByRole("heading", { name: "Welcome back." }),
+    ).toBeVisible();
+    await expect(page.locator("canvas")).toHaveCount(0);
     const field = page.getByLabel("Email address");
     await field.tap();
     await page.getByRole("option", { name: "jo@example.test" }).tap();

@@ -1,5 +1,4 @@
 "use client";
-import { StudioHeading } from "@/components/studio";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -57,19 +56,28 @@ export function Dashboard() {
   );
   return (
     <>
-      <StudioHeading
-        title="Kitchen overview"
-        description={`Here’s how things are looking at ${state.sites.find((s) => s.id === site)?.name}.`}
-      >
-        <Link href="/app/reports" className="btn">
-          <Download size={15} />
-          Inspection pack
-        </Link>
-        <button className="btn primary" onClick={() => setCapture("")}>
-          <Plus size={16} />
-          Add record
-        </button>
-      </StudioHeading>
+      <div className="page-heading">
+        <div>
+          <div className="eyebrow" style={{ marginBottom: 9 }}>
+            YOUR DAILY OVERVIEW
+          </div>
+          <h1>Kitchen overview</h1>
+          <p>
+            Here’s how things are looking at{" "}
+            {state.sites.find((s) => s.id === site)?.name}.
+          </p>
+        </div>
+        <div className="row">
+          <Link href="/app/reports" className="btn">
+            <Download size={15} />
+            Inspection pack
+          </Link>
+          <button className="btn primary" onClick={() => setCapture("")}>
+            <Plus size={16} />
+            Add record
+          </button>
+        </div>
+      </div>
       <div className="row between" style={{ marginBottom: 18 }}>
         <h2>Today at a glance</h2>
         <span className="row muted" style={{ fontSize: 12 }}>

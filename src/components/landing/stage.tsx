@@ -109,7 +109,7 @@ export function Stage(props: StageProps) {
         src="/fridge.webp"
         alt=""
         fill
-        loading="lazy"
+        preload
         draggable={false}
         sizes="(max-width: 760px) 98vw, 48vw"
         style={{ objectFit: "contain" }}
