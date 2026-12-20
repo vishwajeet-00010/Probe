@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { InteractionLayer } from "@/components/interaction-layer";
 import "./globals.css";
+import "@/styles/ui-motion.css";
+import "@/styles/interactions.css";
 export const metadata: Metadata = {
   icons: { icon: "/icon.svg" },
   title: {
@@ -32,6 +35,7 @@ export default function RootLayout({
             </aside>
           )}
         {children}
+        <InteractionLayer />
       </body>
     </html>
   );

@@ -18,12 +18,12 @@ export function Team() {
           Invite team member
         </button>
       </Heading>
-      <div className="notice" style={{ marginBottom: 20 }}>
+      <div className="notice" data-reveal style={{ marginBottom: 20 }}>
         Probe doesn’t send invitation emails. Ask the person to sign up with the
         invited email address (web or the Probe app); after verifying it they
         can join your team.
       </div>
-      <section className="card table-wrap">
+      <section className="card table-wrap" data-reveal>
         <table>
           <thead>
             <tr>
@@ -112,7 +112,12 @@ export function Team() {
           </tbody>
         </table>
       </section>
-      <div className="card card-pad" style={{ marginTop: 24 }}>
+      <div
+        className="card card-pad"
+        data-reveal
+        data-spotlight
+        style={{ marginTop: 24 }}
+      >
         <h2>Mobile devices & shared-device PIN</h2>
         <p className="muted" style={{ marginTop: 8 }}>
           Device registration, PIN reset, revocation and sync health are planned

@@ -1,0 +1,39 @@
+/* Local light follows the mouse. Leave native pointers, hit areas and scrolling alone. */
+@media screen and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :where([data-spotlight]:not([data-spotlight="track"])) {
+    position: relative;
+  }
+  :where([data-spotlight]:not([data-spotlight="track"]))::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      circle 190px at calc(100% * var(--probe-x, 0.5))
+        calc(100% * var(--probe-y, 0.5)),
+      color-mix(in srgb, var(--spot-color, var(--green)) 11%, transparent),
+      transparent
+    );
+    opacity: 0;
+    transition: opacity 220ms ease-out;
+  }
+  [data-spotlight][data-tracking]:not([data-spotlight="track"])::after {
+    opacity: 1;
+  }
+  :where(.sidebar, .spot, .probe-heading) {
+    --spot-color: #b5ffe1;
+  }
+  .probe-heading .heading-art {
+    transform: translate(
+      calc((var(--probe-x, 0.5) - 0.5) * 18px),
+      calc((var(--probe-y, 0.5) - 0.5) * 10px)
+    );
+    transition: transform 310ms cubic-bezier(0.16, 0.8, 0.3, 1);
+  }
+  .probe-heading .heading-art::after {
+    translate: calc((0.5 - var(--probe-x, 0.5)) * 38px)
+      calc((0.5 - var(--probe-y, 0.5)) * 18px);
+    transition: translate 400ms ease-out;
+  }
+}

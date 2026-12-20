@@ -6,6 +6,7 @@ import type { Equipment } from "@/types/domain";
 import { Badge, Empty, Modal } from "../ui";
 import { ActionForm } from "../forms";
 import { Heading } from "./heading";
+import "@/styles/records-motion.css";
 export function EquipmentPage() {
   const { state, site, run, toast, now } = useApp();
   const [add, setAdd] = useState(false),
@@ -26,7 +27,7 @@ export function EquipmentPage() {
           Add equipment
         </button>
       </Heading>
-      <div className="toolbar">
+      <div className="toolbar" data-reveal>
         <button className="btn" onClick={() => setArchived(!archived)}>
           <Archive size={15} />
           {archived ? "View active equipment" : "View archived"}
@@ -43,7 +44,12 @@ export function EquipmentPage() {
             .sort((a, b) => b.serverTimestamp.localeCompare(a.serverTimestamp));
           const latest = readings[0];
           return (
-            <article key={e.id} className="card card-pad">
+            <article
+              key={e.id}
+              className="card card-pad"
+              data-reveal
+              data-spotlight
+            >
               <div className="row between">
                 <span className="metric-icon">
                   <Thermometer size={20} />
@@ -137,6 +143,7 @@ export function EquipmentPage() {
                 <button
                   className={`btn ${days === d ? "primary" : ""}`}
                   key={d}
+                  aria-pressed={days === d}
                   onClick={() => setDays(d)}
                 >
                   {d} days
@@ -144,6 +151,7 @@ export function EquipmentPage() {
               ))}
             </div>
             <TemperatureChart
+              key={days}
               min={selected.min}
               max={selected.max}
               values={state.entries
@@ -230,6 +238,7 @@ export function TemperatureChart({
         strokeDasharray="4 4"
       />
       <polyline
+        pathLength="1"
         fill="none"
         stroke="var(--green)"
         strokeWidth="2"
@@ -247,7 +256,9 @@ export function TemperatureChart({
           cy={y(v)}
           r="3"
           fill={v < min || v > max ? "#b94b3d" : "var(--green)"}
-        />
+        >
+          <title>{`${v} °C`}</title>
+        </circle>
       ))}
     </svg>
   );

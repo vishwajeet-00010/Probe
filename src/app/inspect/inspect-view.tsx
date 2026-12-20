@@ -15,7 +15,7 @@ export function InspectView() {
     return (
       <main className="marketing-main" id="main">
         <Brand />
-        <p className="muted" style={{ marginTop: 40 }}>
+        <p role="status" className="muted" style={{ marginTop: 40 }}>
           Loading inspection report…
         </p>
       </main>
@@ -24,7 +24,7 @@ export function InspectView() {
     return (
       <main className="marketing-main" id="main">
         <Brand />
-        <h1 style={{ margin: "40px 0 15px" }}>
+        <h1 data-reveal style={{ margin: "40px 0 15px" }}>
           This inspection link is unavailable.
         </h1>
         <p>
@@ -34,7 +34,7 @@ export function InspectView() {
     );
   return (
     <main className="marketing-main" id="main" style={{ paddingTop: 30 }}>
-      <div className="row between">
+      <div className="row between" data-reveal>
         <Brand />
         <span className="badge">READ-ONLY INSPECTION VIEW</span>
       </div>
@@ -61,7 +61,7 @@ export function InspectView() {
           <span className="badge">{report.issues.length} issues</span>
         </div>
         <h2>Recorded checks</h2>
-        <div className="table-wrap" style={{ marginTop: 15 }}>
+        <div className="table-wrap" data-reveal style={{ marginTop: 15 }}>
           <table>
             <thead>
               <tr>
@@ -98,6 +98,7 @@ export function InspectView() {
         <h2 style={{ margin: "30px 0 15px" }}>Issues & corrective actions</h2>
         {report.issues.map((i) => (
           <section
+            data-reveal
             key={i.id}
             className="card card-pad"
             style={{ marginBottom: 15 }}

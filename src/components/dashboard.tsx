@@ -10,14 +10,17 @@ import {
   TriangleAlert,
   Check,
   CalendarDays,
-  Flame,
+  ArrowUpRight,
   ChevronRight,
 } from "lucide-react";
 import { Counter } from "./dashboard/temperature";
+import { Outcomes } from "./dashboard/outcomes";
 import { Monitor } from "./dashboard/monitor";
 import { useApp } from "./app-provider";
 import { Avatar, Badge, Empty } from "./ui";
 import { CaptureForm } from "./forms";
+import { Heading } from "./features/heading";
+import { Schedule } from "./dashboard/schedule";
 export function Dashboard() {
   const { state, site, now } = useApp();
   const [capture, setCapture] = useState<string | null>(null);
@@ -54,20 +57,17 @@ export function Dashboard() {
   const excursions = entries.filter(
     (e) => e.status === "Out of range" && e.serverTimestamp.startsWith(today),
   );
+  const members = state.memberships.filter(
+    (member) => member.status === "Active" && member.siteIds.includes(site),
+  );
+
   return (
-    <>
-      <div className="page-heading">
-        <div>
-          <div className="eyebrow" style={{ marginBottom: 9 }}>
-            YOUR DAILY OVERVIEW
-          </div>
-          <h1>Kitchen overview</h1>
-          <p>
-            Here’s how things are looking at{" "}
-            {state.sites.find((s) => s.id === site)?.name}.
-          </p>
-        </div>
-        <div className="row">
+    <div className="dashboard-experience">
+      <div className="dashboard-main">
+        <Heading
+          title="Kitchen overview"
+          description={`${state.sites.find((s) => s.id === site)?.name ?? "Your kitchen"} · ${total ? done + " of " + total + " scheduled checks complete today" : "No checks scheduled today"}`}
+        >
           <Link href="/app/reports" className="btn">
             <Download size={15} />
             Inspection pack
@@ -76,121 +76,120 @@ export function Dashboard() {
             <Plus size={16} />
             Add record
           </button>
+        </Heading>
+        <div className="row between glance-heading">
+          <h2>Today at a glance</h2>
+          <span className="row muted" style={{ fontSize: 12 }}>
+            <CalendarDays size={14} />
+            {new Date(now).toLocaleDateString("en-GB", {
+              timeZone: "UTC",
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            })}
+          </span>
         </div>
-      </div>
-      <div className="row between" style={{ marginBottom: 18 }}>
-        <h2>Today at a glance</h2>
-        <span className="row muted" style={{ fontSize: 12 }}>
-          <CalendarDays size={14} />
-          {new Date(now).toLocaleDateString("en-GB", {
-            timeZone: "UTC",
-            weekday: "long",
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-          })}
-        </span>
-      </div>
-      <div className="metric-grid">
-        <section className="card metric">
-          <div className="row between">
-            <div>
-              <div className="metric-title">Today’s completion</div>
-              <div className="metric-value">
-                <Counter value={done} />
-                <span
-                  style={{
-                    fontSize: 17,
-                    color: "var(--muted)",
-                    fontWeight: 400,
-                  }}
-                >
-                  {" "}
-                  / {total}
-                </span>
+        <div className="metric-grid">
+          <section className="card metric" data-spotlight>
+            <div className="row between">
+              <div>
+                <div className="metric-title">Today’s completion</div>
+                <div className="metric-value">
+                  <Counter value={done} />
+                  <span
+                    style={{
+                      fontSize: 17,
+                      color: "var(--muted)",
+                      fontWeight: 400,
+                    }}
+                  >
+                    {" "}
+                    / {total}
+                  </span>
+                </div>
+                <small>Checks completed</small>
               </div>
-              <small>Checks completed</small>
+              <div className="completion-ring">
+                <svg
+                  width="85"
+                  height="85"
+                  viewBox="0 0 85 85"
+                  aria-hidden="true"
+                >
+                  <circle
+                    cx="42.5"
+                    cy="42.5"
+                    r="35"
+                    fill="none"
+                    stroke="var(--pale)"
+                    strokeWidth="7"
+                  />
+                  <circle
+                    cx="42.5"
+                    cy="42.5"
+                    r="35"
+                    fill="none"
+                    stroke="var(--green)"
+                    strokeWidth="7"
+                    strokeLinecap="round"
+                    strokeDasharray={`${percent * 2.199} 220`}
+                  />
+                </svg>
+                <span>{percent}%</span>
+              </div>
             </div>
-            <div className="completion-ring">
-              <svg
-                width="85"
-                height="85"
-                viewBox="0 0 85 85"
-                aria-hidden="true"
-              >
-                <circle
-                  cx="42.5"
-                  cy="42.5"
-                  r="35"
-                  fill="none"
-                  stroke="var(--pale)"
-                  strokeWidth="7"
-                />
-                <circle
-                  cx="42.5"
-                  cy="42.5"
-                  r="35"
-                  fill="none"
-                  stroke="var(--green)"
-                  strokeWidth="7"
-                  strokeLinecap="round"
-                  strokeDasharray={`${percent * 2.199} 220`}
-                />
-              </svg>
-              <span>{percent}%</span>
+          </section>
+          <section className="card metric" data-spotlight>
+            <div className="metric-title">
+              <Clock3 size={15} />
+              Overdue checks
             </div>
-          </div>
-        </section>
-        <section className="card metric">
-          <div className="metric-title">
-            <Clock3 size={15} />
-            Overdue checks
-          </div>
-          <div className="metric-value">
-            <Counter value={overdue.length} />
-          </div>
-          <small>
-            {overdue.length
-              ? "A quick check-in needed"
-              : "Everything is up to date"}
-          </small>
-        </section>
-        <section className="card metric">
-          <div className="metric-title">
-            <Thermometer size={15} />
-            Out-of-range readings
-          </div>
-          <div className="metric-value">
-            <Counter value={excursions.length} />
-          </div>
-          <small>
-            {excursions.length
-              ? "Requires your attention"
-              : "No excursions today"}
-          </small>
-        </section>
-        <section className="card metric">
-          <div className="metric-title">
-            <TriangleAlert size={15} />
-            Open issues
-          </div>
-          <div className="metric-value">
-            <Counter value={issues.length} />
-          </div>
-          <small>
-            {issues.filter((i) => i.severity === "High").length} high priority
-          </small>
-        </section>
-      </div>
-      <Monitor
-        key={site}
-        entries={entries}
-        now={now}
-        units={state.equipment.filter((u) => u.siteId === site)}
-      />
-      <div className="dashboard-columns">
-        <div className="stack">
-          <section className="card">
+            <div className="metric-value">
+              <Counter value={overdue.length} />
+            </div>
+            <small>
+              {overdue.length
+                ? "A quick check-in needed"
+                : "Everything is up to date"}
+            </small>
+          </section>
+          <section className="card metric" data-spotlight>
+            <div className="metric-title">
+              <Thermometer size={15} />
+              Out-of-range readings
+            </div>
+            <div className="metric-value">
+              <Counter value={excursions.length} />
+            </div>
+            <small>
+              {excursions.length
+                ? "Requires your attention"
+                : "No excursions today"}
+            </small>
+          </section>
+          <section className="card metric" data-spotlight>
+            <div className="metric-title">
+              <TriangleAlert size={15} />
+              Open issues
+            </div>
+            <div className="metric-value">
+              <Counter value={issues.length} />
+            </div>
+            <small>
+              {issues.filter((i) => i.severity === "High").length} high priority
+            </small>
+          </section>
+        </div>
+        <Monitor
+          key={site}
+          entries={entries}
+          now={now}
+          units={state.equipment.filter((u) => u.siteId === site)}
+        />
+        <div className="dashboard-details">
+          {" "}
+          <section className="card" data-reveal>
             <div className="card-head">
               <div className="row">
                 <h2>Needs attention</h2>
@@ -244,7 +243,7 @@ export function Dashboard() {
               <Empty text="All caught up. Nothing needs your attention." />
             )}
           </section>
-          <section className="card">
+          <section className="card" data-reveal>
             <div className="card-head">
               <div>
                 <h2>Today’s timeline</h2>
@@ -331,105 +330,80 @@ export function Dashboard() {
             </div>
           </section>
         </div>
-        <div className="stack" style={{ alignContent: "start" }}>
-          <section className="card card-pad">
-            <div className="row between">
-              <h2>Last 7 days</h2>
-              <span className="badge neutral">Record outcomes</span>
+      </div>
+      <aside className="dashboard-side" aria-label="Schedule and activity">
+        <Schedule now={now} key={site} items={siteItems} capture={setCapture} />
+        <section className="card dashboard-team-panel" data-reveal>
+          <div className="card-head">
+            <div>
+              <div className="eyebrow">PEOPLE</div>
+              <h2>Your team</h2>
             </div>
-            <p className="muted" style={{ fontSize: 11, marginTop: 5 }}>
-              Successful records as a share of recorded checks
-            </p>
-            <div className="chart-grid">
-              <div
-                className="chart"
-                role="img"
-                aria-label="Daily successful-record percentages for the last seven days"
-              >
-                {Array.from({ length: 7 }, (_, i) => {
-                  const date = new Date(now);
-                  date.setUTCDate(date.getUTCDate() - 6 + i);
-                  const day = date.toISOString().slice(0, 10),
-                    records = entries.filter((e) =>
-                      e.serverTimestamp.startsWith(day),
-                    ),
-                    p = records.length
-                      ? Math.round(
-                          (records.filter((e) => e.status === "Done").length /
-                            records.length) *
-                            100,
-                        )
-                      : 0;
-                  return (
-                    <div className="bar-column" key={day}>
-                      <span>{records.length ? `${p}%` : "—"}</span>
-                      <div className="bar" style={{ height: `${p}px` }} />
-                      <span>
-                        {date.toLocaleDateString("en-GB", {
-                          timeZone: "UTC",
-                          weekday: "short",
-                        })}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-            <div className="chart-summary">
-              <span className="row">
-                <Flame size={16} />
-                Keep the routine going
-              </span>
-              <span className="muted">One check at a time</span>
-            </div>
-          </section>
-          <section className="card">
-            <div className="card-head">
-              <h2>Recent activity</h2>
-              <Link
-                href="/app/logs"
-                className="muted"
-                aria-label="View all activity"
-              >
-                <ArrowRight size={15} />
-              </Link>
-            </div>
-            {entries.slice(0, 5).map((e) => (
-              <div className="activity" key={e.id}>
-                <Avatar name={e.staff} />
-                <div>
-                  <p>
-                    <strong>{e.staff.split(" ")[0]}</strong> logged{" "}
-                    {e.label.toLowerCase()}
-                  </p>
-                  <small>
-                    {e.value} ·{" "}
-                    {new Date(e.serverTimestamp).toLocaleTimeString("en-GB", {
-                      timeZone: "UTC",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </small>
-                </div>
-              </div>
-            ))}
-          </section>
-          <div className="card card-pad" style={{ background: "var(--pale)" }}>
-            <div className="eyebrow">READY WHEN YOU NEED IT</div>
-            <h2 style={{ margin: "10px 0" }}>Your records. All together.</h2>
-            <p className="muted" style={{ fontSize: 12, marginBottom: 16 }}>
-              Turn daily checks into a clear inspection pack in a few clicks.
-            </p>
-            <Link
-              href="/app/reports"
-              className="row"
-              style={{ fontSize: 12, fontWeight: 600 }}
-            >
-              Build an inspection pack <ArrowRight size={15} />
+            <Link href="/app/team" aria-label="View team">
+              <ArrowRight size={18} />
             </Link>
           </div>
-        </div>
-      </div>
+          <div className="dashboard-team-list">
+            {members.slice(0, 4).map((member) => (
+              <div className="dashboard-team-member" key={member.id}>
+                <Avatar name={member.name} />
+                <div>
+                  <strong>{member.name}</strong>
+                  <small>{member.role}</small>
+                </div>
+                <span className="dashboard-member-status">Active</span>
+              </div>
+            ))}
+            {!members.length && (
+              <Empty text="No active team members at this site yet." />
+            )}
+          </div>
+        </section>
+
+        <Outcomes key={site} entries={entries} now={now} />
+
+        <section className="card" data-reveal>
+          <div className="card-head">
+            <h2>Recent activity</h2>
+            <Link
+              href="/app/logs"
+              className="muted"
+              aria-label="View all activity"
+            >
+              <ArrowRight size={15} />
+            </Link>
+          </div>
+          {!entries.length && <Empty text="No records yet at this site." />}
+          {entries.slice(0, 5).map((e) => (
+            <div className="activity" key={e.id}>
+              <Avatar name={e.staff} />
+              <div>
+                <p>
+                  <strong>{e.staff.split(" ")[0]}</strong> logged{" "}
+                  {e.label.toLowerCase()}
+                </p>
+                <small>
+                  {e.value} ·{" "}
+                  {new Date(e.serverTimestamp).toLocaleTimeString("en-GB", {
+                    timeZone: "UTC",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </small>
+              </div>
+            </div>
+          ))}
+        </section>
+
+        <Link
+          className="pack-link"
+          href="/app/reports"
+          data-reveal
+          data-spotlight
+        >
+          Build an inspection pack <ArrowUpRight size={18} />
+        </Link>
+      </aside>
       <p className="muted" style={{ fontSize: 10, marginTop: 24 }}>
         Completion measures your scheduled checks. It is not a legal compliance
         rating.
@@ -440,6 +414,6 @@ export function Dashboard() {
           onClose={() => setCapture(null)}
         />
       )}
-    </>
+    </div>
   );
 }

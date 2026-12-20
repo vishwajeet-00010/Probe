@@ -52,7 +52,10 @@ export function History({
   max: number;
 }) {
   const [picked, select] = useState<number | null>(null);
-  const index = picked !== null && points[picked] ? picked : points.length - 1;
+  const [preview, setPreview] = useState<number | null>(null);
+  const selected =
+    picked !== null && points[picked] ? picked : points.length - 1;
+  const index = preview !== null && points[preview] ? preview : selected;
   const reading = points[index];
   if (!reading)
     return <p className="muted">No readings recorded in this period.</p>;
@@ -74,7 +77,7 @@ export function History({
         </b>
         <span>{reading.label}</span>
       </div>
-      <div className="plot" onMouseLeave={() => select(null)}>
+      <div className="plot" onPointerLeave={() => setPreview(null)}>
         <svg
           viewBox="0 0 380 100"
           preserveAspectRatio="none"
@@ -104,6 +107,17 @@ export function History({
             strokeWidth="2"
             vectorEffect="non-scaling-stroke"
           />
+          <g
+            className="reading-guide"
+            style={{ transform: `translateX(${x(index)}px)` }}
+            stroke={
+              outside ? "var(--reading-warning, #c45511)" : "var(--green)"
+            }
+            fill="none"
+          >
+            <path d="M0 3V97" strokeDasharray="2 3" opacity=".58" />
+            <circle cy={y(reading.value)} r="8" opacity=".48" />
+          </g>
           {points.map((p, i) => (
             <circle
               key={i}
@@ -112,7 +126,7 @@ export function History({
               r={i === index ? 4.8 : 3}
               fill={
                 (p.flagged ?? outOfRange(p.value, min, max))
-                  ? "#c45511"
+                  ? "var(--reading-warning, #c45511)"
                   : "var(--green)"
               }
               stroke="var(--surface)"
@@ -127,10 +141,15 @@ export function History({
               left: ((i + 0.5) * 100) / points.length + "%",
               width: 100 / points.length + "%",
             }}
-            aria-pressed={i === index}
+            aria-pressed={i === selected}
             aria-label={p.label + ", " + p.value + " °C"}
-            onFocus={() => select(i)}
-            onMouseEnter={() => select(i)}
+            onFocus={() => {
+              setPreview(null);
+              select(i);
+            }}
+            onPointerEnter={(event) => {
+              if (event.pointerType === "mouse") setPreview(i);
+            }}
             onClick={() => select(i)}
           />
         ))}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { MarketingLayout } from "@/components/marketing";
@@ -133,7 +134,7 @@ export default async function Page({
   if (page === "pricing")
     return (
       <MarketingLayout>
-        <div style={{ textAlign: "center", marginBottom: 45 }}>
+        <div data-reveal style={{ textAlign: "center", marginBottom: 45 }}>
           <span className="eyebrow">ROOM FOR YOUR ROUTINE TO GROW</span>
           <h1 style={{ fontSize: 44, margin: "15px 0" }}>
             Simple plans. Your records stay yours.
@@ -163,7 +164,12 @@ export default async function Page({
               "Shared operations and full export",
             ],
           ].map(([name, tag, features, more]) => (
-            <section className="card stack" key={name}>
+            <section
+              data-reveal
+              data-spotlight
+              className="card stack"
+              key={name}
+            >
               <h2 style={{ fontSize: 26 }}>{name}</h2>
               <p className="muted">{tag}</p>
               <h3>
@@ -172,12 +178,12 @@ export default async function Page({
               <p>{features}</p>
               <p>{more}</p>
               <Link className="btn primary" href="/signup">
-                Start free
+                Start free <ArrowRight size={15} aria-hidden="true" />
               </Link>
             </section>
           ))}
         </div>
-        <p className="notice" style={{ marginTop: 30 }}>
+        <p data-reveal className="notice" style={{ marginTop: 30 }}>
           Historical records, reports and full export remain accessible when you
           downgrade or cancel.
         </p>
@@ -188,16 +194,20 @@ export default async function Page({
   return (
     <MarketingLayout>
       <article className="prose">
-        <h1>{data.title}</h1>
-        <p className="muted">{data.intro}</p>
-        {data.sections.map(([title, text]) => (
-          <section key={title}>
-            <h2>{title}</h2>
-            <p>{text}</p>
-          </section>
-        ))}
+        <header data-reveal>
+          <h1>{data.title}</h1>
+          <p className="muted">{data.intro}</p>
+        </header>
+        <div className="public-chapters">
+          {data.sections.map(([title, text]) => (
+            <section key={title} data-reveal>
+              <h2>{title}</h2>
+              <p>{text}</p>
+            </section>
+          ))}
+        </div>
         <Link href="/generator" className="btn" style={{ marginTop: 24 }}>
-          Try the free log generator →
+          Try the free log generator <ArrowRight size={15} aria-hidden="true" />
         </Link>
       </article>
     </MarketingLayout>

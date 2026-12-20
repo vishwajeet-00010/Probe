@@ -1,112 +1,116 @@
-/* Shared studio lighting for account, workspace and resource pages. */
+/* The large fruit shares its controls and palette across sign-in, tools
+   and the workspace. The records below keep their own status colours. */
 .studio-field {
-  --tone: #d7f5aa;
-  --light: #fff5c3;
-  --ink-studio: #052f23;
-  color: var(--ink-studio);
+  color: var(--fruit-ink);
   position: relative;
-  overflow: hidden;
   isolation: isolate;
-  background:
-    radial-gradient(ellipse at 82% 100%, var(--light), transparent 68%),
-    linear-gradient(
-      117deg,
-      color-mix(in srgb, var(--tone) 72%, white),
-      var(--tone)
-    );
+  overflow: hidden;
+  background: var(--fruit-sky);
+  transition:
+    color 0.48s,
+    background-color 0s 0.56s;
 }
-.studio-field[data-tone="mint"] {
-  --tone: #95e4c6;
-  --light: #efffbd;
-}
-.studio-field[data-tone="peach"] {
-  --tone: #ffbc82;
-  --light: #fff4c2;
-}
-.studio-field[data-tone="rose"] {
-  --tone: #ffa49d;
-  --light: #ffdfaa;
-}
-.studio-field[data-tone="blue"] {
-  --tone: #9ad5ff;
-  --light: #d6ffe5;
-}
-
-.studio-art {
-  position: relative;
-  perspective: 900px;
-  --dx: 0;
-  --dy: 0;
-  user-select: none;
-}
-.studio-art img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+.orch-wash,
+.orch-wash i {
+  position: absolute;
+  inset: 0;
   pointer-events: none;
 }
-.studio-art::before {
+.orch-wash {
+  z-index: -1;
+}
+.orch-wash i {
+  background: var(--fruit-sky);
+  animation: fruit-wash-in 0.59s cubic-bezier(0.5, 0.05, 0.2, 0.95) both;
+}
+.orch-wash:after {
   content: "";
   position: absolute;
-  inset: 83% 24% 6%;
-  background: radial-gradient(ellipse, #063e2436, transparent 70%);
-  filter: blur(6px);
+  inset: 0;
+  background: linear-gradient(114deg, #fffbea7d, #fff4df00 82%);
+  box-shadow:
+    inset 0 2px 3px #ffffff7d,
+    inset 0 -5px 10px #57321d0c;
+  border-radius: inherit;
 }
-.studio-far,
-.studio-near,
-.studio-subject,
+@keyframes fruit-wash-in {
+  from {
+    clip-path: circle(0% at 80% 50%);
+  }
+  to {
+    clip-path: circle(105% at 80% 50%);
+  }
+}
+.studio-banner.page-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40%;
+  gap: 0;
+  align-content: center;
+  align-items: stretch;
+  min-height: 194px;
+  padding: 28px 0 28px clamp(23px, 3vw, 46px);
+  margin-bottom: 24px;
+}
+.studio-banner[data-scene="dashboard"] {
+  min-height: 230px;
+}
+.studio-copy,
+.studio-actions {
+  position: relative;
+  grid-column: 1;
+  z-index: 1;
+}
+.studio-copy {
+  overflow-wrap: anywhere;
+}
+.studio-banner .studio-copy h1 {
+  font-size: clamp(40px, 4.3vw, 76px);
+  text-wrap: balance;
+  line-height: 1.04;
+}
+.studio-banner .studio-copy p {
+  color: inherit;
+  font-size: 14px;
+  max-width: 54ch;
+  font-weight: 650;
+  margin: 10px 0 0;
+}
+.studio-actions {
+  width: fit-content;
+  flex-wrap: wrap;
+  margin-top: 21px;
+}
+.studio-actions:empty {
+  display: none;
+}
+.studio-art {
+  position: absolute;
+  inset: 0 0 0 60%;
+  isolation: isolate;
+}
 .studio-model {
   position: absolute;
   pointer-events: none;
-  transition: transform 0.42s cubic-bezier(0.16, 0.84, 0.28, 1);
-}
-.studio-far {
-  inset: 9% 9% 55% 62%;
-  transform: translate3d(
-      calc(var(--dx) * -24px),
-      calc(var(--dy) * -22px),
-      -65px
-    )
-    rotate(22deg);
-}
-.studio-near {
-  inset: 48% 65% 8% 5%;
-  transform: translate3d(calc(var(--dx) * 42px), calc(var(--dy) * 32px), 70px)
-    rotate(-18deg);
-}
-.studio-subject {
-  inset: 6% 20% 8%;
-  transform: rotateY(calc(var(--dx) * 30deg)) rotateX(calc(var(--dy) * -30deg))
-    rotate(8deg);
-}
-.studio-art[data-subject="probe"] .studio-subject {
-  transform: rotateY(calc(var(--dx) * 32deg)) rotateX(calc(var(--dy) * -20deg))
-    rotate(16deg) scale(1.15);
-}
-.studio-art[data-subject="harvest-sm"] .studio-subject {
-  inset: 6% 16% 4%;
-  transform: rotateY(calc(var(--dx) * 32deg)) rotateX(calc(var(--dy) * -22deg))
-    rotate(-4deg);
-}
-.studio-art span img {
-  filter: drop-shadow(0 14px 10px #1e392827);
-}
-.studio-model {
-  inset: -12% 1% -8%;
-  transform: translate3d(calc(var(--dx) * 14px), calc(var(--dy) * 12px), 0);
+  inset: -6% 2% 10%;
 }
 .studio-model > img {
   position: absolute;
   inset: 0;
+  object-fit: contain;
+  width: 100%;
+  height: 100%;
 }
 .studio-tools {
-  z-index: 2;
-  position: absolute;
   display: flex;
   align-items: center;
-  gap: 6px;
+  position: absolute;
+  gap: 5px;
+  right: 14px;
   bottom: 12px;
-  right: 16px;
+  z-index: 2;
+}
+.studio-tools:empty {
+  display: none;
 }
 .studio-tools button {
   white-space: nowrap;
@@ -114,120 +118,132 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 3px;
   padding: 0 12px;
   font-size: 12px;
-  font-weight: 750;
-  height: 36px;
-  background: #ffffffe6;
-  box-shadow: 0 4px 10px #1b402012;
+  height: 34px;
   border-radius: 30px;
+  color: var(--fruit-ink);
+  background: #fffdf2cc;
 }
 .studio-tools button[aria-label] {
-  width: 36px;
+  width: 34px;
   padding: 0;
 }
 .studio-tools button:hover {
-  background: #063629;
   color: white;
+  background: var(--fruit-ink);
 }
-.studio-banner.page-heading {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 38%;
-  gap: 0;
-  align-content: center;
-  align-items: stretch;
-  border-radius: 24px;
-  min-height: 180px;
-  padding: 28px 0 28px clamp(22px, 3vw, 46px);
-  box-shadow:
-    inset 0 1px 2px #ffffff85,
-    0 10px 24px -20px #15352766;
-}
-.studio-banner[data-scene="dashboard"] {
-  min-height: 230px;
-}
-.studio-copy {
-  position: relative;
-  z-index: 1;
-  grid-column: 1;
-  overflow-wrap: anywhere;
-}
-.studio-banner .studio-copy h1,
-.studio-poster > span {
-  font:
-    400 clamp(46px, 4.6vw, 76px)/1.08 Anton,
-    Impact,
-    sans-serif;
-  letter-spacing: -0.024em;
-  text-transform: uppercase;
-  text-wrap: balance;
-}
-.studio-banner .studio-copy p {
-  font-weight: 550;
-  color: #234338;
-  font-size: 14px;
-  margin: 10px 0 0;
-  max-width: 58ch;
-}
-.studio-banner .studio-art {
+.orch-sample,
+.orch-bounds,
+.orch-bounds canvas {
   position: absolute;
-  inset: 0 0 0 62%;
+  inset: 0;
 }
-.studio-banner [data-subject="box"] .studio-near {
-  inset: 44% 65% 14% 5%;
+.orch-bounds {
+  container-type: size;
+  user-select: none;
+  --size: min(57cqw, 84cqh);
+  isolation: isolate;
 }
-.studio-actions {
-  position: relative;
+.orch-bounds:before {
+  content: "";
+  position: absolute;
+  width: 41%;
+  height: 12%;
+  left: 29.5%;
+  top: 83%;
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--fruit-ink) 17%, transparent),
+    transparent 70%
+  );
+  filter: blur(5px);
+}
+.orch-bounds canvas {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
   z-index: 1;
-  width: fit-content;
-  grid-column: 1;
-  flex-wrap: wrap;
-  margin-top: 21px;
 }
-.studio-actions:empty {
-  display: none;
+.orch-bounds button,
+.orch-script {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+}
+.orch-script {
+  color: #fff9ed;
+  white-space: nowrap;
+  font:
+    400 20cqw/1 "Probe Bagel",
+    sans-serif;
+  letter-spacing: -0.055em;
+  opacity: 0.82;
+  pointer-events: none;
+  transform: rotate(-9deg) scale(0.96);
+}
+.orch-bounds:not([data-still]) .orch-script {
+  animation: fruit-in 0.52s cubic-bezier(0.19, 1.45, 0.43, 1);
+}
+@keyframes fruit-in {
+  from {
+    opacity: 0;
+    transform: rotate(5deg) scale(0.62);
+  }
+}
+.orch-bounds button {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 0;
+  background: transparent center / contain no-repeat;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  width: min(21cqw, calc(0.4 * var(--size)));
+  outline-offset: 0;
+}
+.orch-bounds button[data-lead] {
+  width: var(--size);
+}
+.orch-bounds[data-rendered] button {
+  background-image: none !important;
+}
+.orch-bounds button:active {
+  cursor: grabbing;
+}
+.orch-bounds button[data-joining] {
+  transition:
+    left 0.22s ease-in,
+    top 0.22s ease-in,
+    scale 0.22s ease-in;
+  scale: 0.22;
+  pointer-events: none;
 }
 .studio-account {
-  background: #f7faf3;
   padding: 14px;
   grid-template-columns: 1.1fr 1fr;
 }
 .studio-account .auth-aside {
   display: flex;
-  border-radius: 32px;
   padding: clamp(24px, 3.5vw, 60px);
   align-items: flex-start;
   min-width: 0;
 }
 .studio-account .brand {
-  color: #053c28;
+  color: inherit;
 }
 .studio-poster {
   position: relative;
-  width: 100%;
-  aspect-ratio: 1.12;
-  max-height: 68vh;
-  min-height: 350px;
+  width: 114%;
+  align-self: center;
+  order: 1;
+  height: clamp(340px, 57svh, 780px);
 }
-.studio-poster > span {
-  position: absolute;
-  top: 3%;
-  width: 100%;
-  font-size: 10.8vw;
-  letter-spacing: -0.045em;
-  text-align: center;
-  line-height: 1;
-}
-.studio-poster .studio-art {
-  position: absolute;
-  inset: 9% -7% -2%;
-}
-.studio-poster .studio-near {
-  inset: 41% 79% 25% 1%;
-}
-.studio-poster .studio-far {
-  inset: 14% -2% 56% 76%;
+.studio-poster .orch-bounds {
+  bottom: 34px;
+  --size: min(69cqw, 84cqh);
 }
 .studio-poster .studio-tools {
   right: 50%;
@@ -235,9 +251,11 @@
   bottom: 0;
 }
 .studio-account .auth-aside h2 {
-  font-weight: 820;
-  max-width: 16ch;
-  font-size: clamp(24px, 2.6vw, 52px);
+  order: 2;
+  max-width: 20ch;
+  font-size: clamp(27px, 2.85vw, 50px);
+  line-height: 1.08;
+  text-wrap: balance;
 }
 .studio-account .auth-main {
   min-width: 0;
@@ -542,19 +560,6 @@
 .dark .shell .studio-tools button:hover {
   color: white;
 }
-.dark .studio-field {
-  --ink-studio: #e7f8ed;
-  background:
-    radial-gradient(
-      ellipse at 92% 60%,
-      color-mix(in srgb, var(--tone) 50%, #05291c),
-      transparent 67%
-    ),
-    #16382e;
-}
-.dark .studio-banner .studio-copy p {
-  color: #ebf9f1;
-}
 .dark .shell .avatar {
   color: #beefd6;
   background: #224a3c;
@@ -600,25 +605,19 @@
   .studio-account {
     grid-template-columns: 0.85fr 1.15fr;
   }
-  .studio-poster > span {
-    font-size: 8.5vw;
-  }
   .studio-account .auth-main {
     padding: 24px 10px;
   }
   .studio-banner .studio-copy h1 {
     font-size: 40px;
   }
-  .studio-banner .studio-art {
-    inset: 0 0 0 60%;
-  }
   .studio-actions {
     grid-column: 1/-1;
     padding-right: 12px;
     gap: 8px;
   }
-  .studio-banner[data-scene="dashboard"] .studio-art {
-    bottom: 42px;
+  .studio-banner:has(.studio-actions) .studio-art {
+    bottom: 55px;
   }
 }
 @media (max-width: 760px) {
@@ -628,87 +627,77 @@
     min-height: 100svh;
   }
   .studio-account .auth-aside {
-    border-radius: 22px;
-    min-height: 160px;
+    min-height: 185px;
     padding: 18px;
     justify-content: space-between;
   }
   .studio-account .auth-aside h2 {
-    font-size: clamp(18px, 4.4vw, 28px);
-    width: 43%;
+    font-size: clamp(19px, 5vw, 28px);
+    width: 44%;
   }
   .studio-account .auth-main {
-    min-height: auto;
     padding: 12px 0;
+    min-height: auto;
   }
   .studio-poster {
     position: absolute;
     inset: 0 0 0 43%;
-    min-height: 0;
-    aspect-ratio: auto;
+    height: auto;
     width: auto;
   }
-  .studio-poster > span {
-    display: none;
-  }
-  .studio-poster .studio-art {
-    inset: 0 0 34px;
+  .studio-poster .orch-bounds {
+    bottom: 30px;
   }
   .studio-poster .studio-tools {
-    bottom: -26px;
-  }
-  .studio-poster .studio-model {
-    inset: 0 0 -2%;
+    bottom: 8px;
   }
   .studio-banner.page-heading {
-    padding: 22px 0 22px 19px;
-    min-height: 156px;
-    border-radius: 20px;
-    grid-template-columns: minmax(0, 1fr) 36%;
+    padding: 22px 0 22px 18px;
+    min-height: 165px;
+    grid-template-columns: minmax(0, 1fr) 40%;
   }
   .studio-banner .studio-copy h1 {
-    font-size: clamp(30px, 7.7vw, 43px);
+    font-size: clamp(29px, 7.9vw, 43px);
   }
   .studio-banner .studio-copy p {
     font-size: 12px;
   }
   .studio-banner .studio-art {
-    inset: 0 0 0 64%;
+    left: 59%;
+  }
+  .studio-banner .orch-bounds {
+    --size: min(68cqw, 78cqh);
+  }
+  .studio-banner .orch-bounds:before {
+    top: 75%;
+  }
+  .studio-banner .orch-bounds:has(+ .studio-tools:not(:empty)) {
+    bottom: 20px;
   }
   .studio-banner:has(.studio-actions) .studio-art {
-    bottom: 55px;
+    bottom: 66px;
   }
   .studio-banner[data-scene="dashboard"] {
-    min-height: 209px;
-    grid-template-columns: minmax(0, 1fr) 43%;
-  }
-  .studio-banner[data-scene="dashboard"] .studio-art {
-    inset: 0 0 74px 57%;
+    min-height: 218px;
   }
   .studio-banner .studio-model {
-    inset: 0 -4% 18%;
-  }
-  .studio-banner [data-subject="box"] .studio-near {
-    inset: 35% 70% 31% 3%;
-  }
-  .studio-banner[data-scene="onboarding"] .studio-art {
-    left: 60%;
-  }
-  .studio-banner[data-scene="onboarding"] .studio-model {
-    inset: 5% 0 20%;
+    inset: 0 -4% 16%;
   }
   .studio-banner .studio-tools {
     bottom: 0;
-    right: 10px;
+    right: 8px;
     gap: 4px;
+  }
+  .studio-banner:not(:has(.studio-actions)) .studio-tools {
+    bottom: 9px;
   }
   .studio-banner .studio-tools button {
     font-size: 11px;
-    padding: 0 6px;
-    height: 33px;
+    padding: 0 7px;
+    height: 32px;
   }
   .studio-banner .studio-tools button[aria-label] {
-    width: 33px;
+    width: 32px;
   }
   .studio-actions .btn {
     padding: 10px 12px;
@@ -766,12 +755,6 @@
   .shell .metric:first-child .completion-ring {
     display: none;
   }
-  .studio-banner[data-scene="onboarding"] .studio-art {
-    left: 58%;
-  }
-  .studio-banner[data-scene="onboarding"] .studio-tools {
-    right: 2px;
-  }
 }
 @keyframes studio-enter {
   from {
@@ -781,14 +764,6 @@
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-@keyframes studio-arrive {
-  from {
-    opacity: 0;
-    translate: 0 12%;
-    scale: 0.85;
-    rotate: -9deg;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -809,15 +784,6 @@
     ),
   .studio-guide section {
     animation: studio-enter 0.42s backwards;
-  }
-  .studio-art span img {
-    animation: studio-arrive 0.7s cubic-bezier(0.2, 0.82, 0.2, 1) backwards;
-  }
-  .studio-art .studio-near img {
-    animation-delay: 0.12s;
-  }
-  .studio-art .studio-far img {
-    animation-delay: 0.06s;
   }
   .shell .metric {
     animation: studio-enter 0.44s backwards;
@@ -864,15 +830,17 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .studio-art {
-    --dx: 0 !important;
-    --dy: 0 !important;
+  .orch-wash i,
+  .orch-script {
+    animation: none !important;
   }
-  .studio-art > * {
-    transition: none;
+  .studio-field,
+  .orch-bounds button {
+    transition: none !important;
   }
 }
 @media print {
+  .orch-wash,
   .studio-art,
   .studio-actions {
     display: none;

@@ -3,7 +3,10 @@ import { signOut } from "firebase/auth";
 import { clientAuth } from "@/lib/firebase/client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import "./dashboard/workspace.css";
+import "@/styles/shell-motion.css";
+import { useState, useEffect, useRef } from "react";
 import {
   LayoutDashboard,
   ClipboardList,
@@ -16,7 +19,7 @@ import {
   Settings,
   Search,
   Bell,
-  ChevronDown,
+  Sun,
   MapPin,
   Menu,
   X,
@@ -43,45 +46,57 @@ export function Shell({ children }: { children: React.ReactNode }) {
     pathname = usePathname(),
     router = useRouter();
   const [open, setOpen] = useState(false);
+  const reduced = useReducedMotion();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
+  const openIssues = state.issues.filter(
+    (issue) => issue.status === "Open",
+  ).length;
+  useEffect(() => {
+    if (!open) return;
+    close.current?.focus();
+    const desktop = matchMedia("(min-width: 761px)");
+    const dismiss = () => setOpen(false);
+    desktop.addEventListener("change", dismiss);
+    return () => desktop.removeEventListener("change", dismiss);
+  }, [open]);
+  function dismissMenu() {
+    setOpen(false);
+    requestAnimationFrame(() => trigger.current?.focus());
+  }
   useEffect(() => () => document.documentElement.classList.remove("dark"), []);
   return (
-    <div className="shell">
+    <div
+      className="shell probe-workspace"
+      data-section={pathname.split("/")[2]}
+      onKeyDown={(e) => {
+        if (open && e.key === "Escape") dismissMenu();
+      }}
+    >
+      {open && (
+        <div aria-hidden="true" className="rail-scrim" onClick={dismissMenu} />
+      )}
       <aside
         className={`sidebar ${open ? "open" : ""}`}
         aria-label="Main navigation"
+        id="workspace-navigation"
       >
         <div className="row between">
           <Brand />
           <button
             className="icon-btn mobile-menu"
-            onClick={() => setOpen(false)}
+            ref={close}
+            onClick={dismissMenu}
             aria-label="Close navigation"
           >
             <X size={20} />
           </button>
         </div>
-        <div className="workspace row">
-          <Avatar name={state.organization.name} />
-          <div style={{ minWidth: 0 }}>
-            <h3
-              style={{
-                fontSize: 12,
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
-              }}
-            >
-              {state.organization.name}
-            </h3>
-            <small>Workspace</small>
-          </div>
-          <ChevronDown size={14} />
-        </div>
-        <p className="nav-label">WORKSPACE</p>
         <nav>
           {links.map(([label, path, Icon]) => (
             <Link
               key={path}
+              data-spotlight
               href={`/app/${path}`}
               onClick={() => setOpen(false)}
               className={`nav-link ${pathname.startsWith(`/app/${path}`) ? "active" : ""}`}
@@ -89,71 +104,76 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 pathname.startsWith(`/app/${path}`) ? "page" : undefined
               }
             >
-              <Icon size={17} strokeWidth={1.7} />
+              {pathname.startsWith(`/app/${path}`) && (
+                <motion.span
+                  className="rail-active"
+                  layoutId="workspace-active"
+                  transition={
+                    reduced
+                      ? { duration: 0 }
+                      : { type: "spring", stiffness: 370, damping: 34 }
+                  }
+                />
+              )}
+              <Icon size={20} strokeWidth={1.85} />
               {label}
-              {path === "issues" &&
-                state.issues.filter((i) => i.status === "Open").length > 0 && (
-                  <span className="badge red">
-                    {state.issues.filter((i) => i.status === "Open").length}
-                  </span>
-                )}
+              {path === "issues" && openIssues > 0 && (
+                <span key={openIssues} className="badge red">
+                  {openIssues}
+                </span>
+              )}
             </Link>
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <div className="trial-card">
-            <div className="row between">
-              <strong>Your workspace, upgraded</strong>
-              <ArrowUpRight size={14} />
-            </div>
-            <p className="muted" style={{ margin: "7px 0 12px" }}>
-              Explore Pro with your 14-day trial.
-            </p>
-            <Link
-              href="/app/settings/billing"
-              className="btn"
-              style={{ width: "100%" }}
-            >
-              View plans
-            </Link>
-          </div>
-          <Link href="/guides" className="nav-link">
-            <CircleHelp size={17} />
-            Help & resources
-          </Link>
-          <div
-            className="row"
-            style={{ padding: 12, borderTop: "1px solid var(--line)" }}
+          <Link
+            href="/app/settings/billing"
+            data-spotlight
+            onClick={() => setOpen(false)}
+            className="nav-link"
+            aria-label="View plans"
           >
-            <Avatar name={actor.name} />
-            <div>
-              <h3 style={{ fontSize: 12 }}>{actor.name}</h3>
-              <small>{actor.role}</small>
-            </div>
-            <button
-              className="icon-btn"
-              aria-label="Sign out"
-              onClick={async () => {
-                await signOut(clientAuth());
-                router.replace("/login");
-              }}
-            >
-              <LogOut size={16} />
-            </button>
-          </div>
+            <ArrowUpRight size={19} />
+            Plans
+          </Link>
+          <Link
+            href="/guides"
+            data-spotlight
+            className="nav-link"
+            aria-label="Help & resources"
+          >
+            <CircleHelp size={19} />
+            Help
+          </Link>
+          <button
+            className="icon-btn"
+            aria-label="Sign out"
+            onClick={async () => {
+              await signOut(clientAuth());
+              router.replace("/login");
+            }}
+          >
+            <LogOut size={19} />
+          </button>
         </div>
       </aside>
-      <div className="shell-body">
+      <div className="shell-body" inert={open}>
         <header className="topbar">
           <div className="row">
             <button
               className="icon-btn mobile-menu"
+              ref={trigger}
+              aria-controls="workspace-navigation"
+              aria-expanded={open}
               aria-label="Open navigation"
               onClick={() => setOpen(true)}
             >
               <Menu size={20} />
             </button>
-            <MapPin size={16} />
+            <strong className="org-name" title={state.organization.name}>
+              {state.organization.name}
+            </strong>
+            <MapPin key={site} size={16} className="site-pin" />
             <select
               aria-label="Current site"
               className="site-select"
@@ -182,19 +202,23 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
-              <kbd>↵</kbd>
+              <kbd aria-hidden="true">↵</kbd>
             </form>
             <button
-              className="icon-btn"
+              className="icon-btn theme-toggle"
               aria-label="Toggle dark mode"
               onClick={() => document.documentElement.classList.toggle("dark")}
             >
               <Moon size={17} />
+              <Sun size={17} />
             </button>
             <Link
               href="/app/notifications"
-              className="icon-btn"
+              className="icon-btn notifications-link"
               aria-label="Notifications"
+              aria-current={
+                pathname === "/app/notifications" ? "page" : undefined
+              }
             >
               <Bell size={18} />
               {state.notifications.some(
@@ -212,10 +236,20 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 />
               )}
             </Link>
-            <Avatar name={actor.name} />
+            <Link
+              className="profile-link row"
+              href="/app/team"
+              aria-label={actor.name + ", " + actor.role + ", view team"}
+            >
+              <Avatar name={actor.name} />
+              <span>
+                {actor.name}
+                <small>{actor.role}</small>
+              </span>
+            </Link>
           </div>
         </header>
-        <main id="main" className="content">
+        <main id="main" className="content" key={pathname}>
           {children}
           <p className="muted" style={{ fontSize: 10, marginTop: 24 }}>
             Record dates and times shown in UTC.

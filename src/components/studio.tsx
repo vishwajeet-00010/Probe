@@ -1,6 +1,7 @@
 "use client";
 import { JellyType } from "@/components/jelly";
-import { Fruit } from "./fruit";
+import { FruitStage } from "./orchard/stage";
+import { fruits } from "./orchard/fruit-data";
 import dynamic from "next/dynamic";
 import {
   useCallback,
@@ -8,50 +9,54 @@ import {
   useRef,
   useState,
   type ReactNode,
-  type PointerEvent,
+  type CSSProperties,
 } from "react";
 import { usePathname } from "next/navigation";
-import { Pause, Play, Minus, Plus } from "lucide-react";
+import { Pause, Play, Minus } from "lucide-react";
 import { Art } from "./landing/art";
 import { GraphicsBoundary } from "./landing/stage";
 import { Brand } from "./ui";
 
 const Inspection = dynamic(() => import("./three/inspect"), { ssr: false });
 
-// Colour, focal object, rear layer and foreground layer.
+// The first fruit hints at the section before the carousel starts.
 const scenes = {
-  dashboard: ["lime", "box", "mint", "orange"],
-  login: ["lime", "box", "mint", "berry"],
-  signup: ["peach", "box", "berry", "kiwi"],
-  reset: ["blue", "ice", "mint", "orange"],
-  verify: ["lime", "harvest-sm", "mint", "orange"],
-  logs: ["blue", "probe", "ice", "mint"],
-  equipment: ["blue", "ice", "mint", "probe"],
-  issues: ["rose", "slice", "berry", "mint"],
-  notifications: ["rose", "berry", "mint", "orange"],
-  checklists: ["mint", "wash", "ice", "mint"],
-  suppliers: ["peach", "harvest-sm", "mint", "berry"],
-  team: ["lime", "kiwi", "orange", "slice"],
-  reports: ["peach", "orange", "mint", "kiwi"],
-  settings: ["mint", "kiwi", "mint", "ice"],
-  limits: ["blue", "probe", "ice", "berry"],
-  billing: ["lime", "harvest-sm", "mint", "kiwi"],
-  onboarding: ["lime", "box", "berry", "kiwi"],
-  audit: ["blue", "probe", "mint", "ice"],
-  guides: ["lime", "harvest-sm", "berry", "mint"],
-  templates: ["blue", "probe", "mint", "ice"],
-  generator: ["mint", "wash", "orange", "mint"],
-  privacy: ["blue", "ice", "mint", "kiwi"],
-  terms: ["mint", "kiwi", "mint", "orange"],
-  pricing: ["peach", "harvest-sm", "orange", "mint"],
-  contact: ["rose", "berry", "mint", "kiwi"],
-  inspect: ["mint", "harvest-sm", "mint", "ice"],
+  dashboard: 2,
+  login: 0,
+  signup: 1,
+  reset: 4,
+  verify: 5,
+  logs: 0,
+  equipment: 4,
+  issues: 0,
+  notifications: 3,
+  checklists: 2,
+  suppliers: 1,
+  team: 5,
+  reports: 4,
+  settings: 5,
+  business: 2,
+  limits: 4,
+  billing: 3,
+  onboarding: 2,
+  audit: 1,
+  guides: 0,
+  templates: 4,
+  generator: 2,
+  privacy: 4,
+  terms: 5,
+  pricing: 3,
+  contact: 0,
+  inspect: 5,
+  features: 2,
+  about: 1,
+  admin: 4,
 } as const;
 type Scene = keyof typeof scenes;
 
-function ProduceBox() {
+function ProduceBox({ close }: { close: () => void }) {
   const node = useRef<HTMLDivElement>(null);
-  const [open, lift] = useState(false);
+
   const [paused, pause] = useState(true);
   const [visible, show] = useState(false);
   const [enabled, enable] = useState(false);
@@ -97,12 +102,12 @@ function ProduceBox() {
   return (
     <>
       <div className="studio-model" ref={node} data-live={live} aria-hidden>
-        {!live && <Art name={open ? "open/95" : "open/0"} eager />}
+        {!live && <Art name={"open/95"} eager />}
         {enabled && (
           <GraphicsBoundary lost={lost}>
             <Inspection
               angle={0}
-              opened={open}
+              opened
               idle={!paused}
               visible={visible}
               still={paused}
@@ -113,9 +118,9 @@ function ProduceBox() {
         )}
       </div>
       <div className="studio-tools">
-        <button type="button" onClick={() => lift(!open)}>
-          {open ? <Minus size={15} /> : <Plus size={15} />}
-          {open ? "Close lid" : "Lift lid"}
+        <button type="button" onClick={close}>
+          <Minus size={15} />
+          Close lid
         </button>
         {live && (
           <button
@@ -136,61 +141,48 @@ function ProduceBox() {
   );
 }
 
-function StillLife({ scene }: { scene: Scene }) {
-  const [, subject, far, near] = scenes[scene];
-  function move(e: PointerEvent<HTMLDivElement>) {
-    const el = e.currentTarget;
-    const rect = el.getBoundingClientRect();
-    el.style.setProperty(
-      "--dx",
-      String((e.clientX - rect.left) / rect.width - 0.5),
-    );
-    el.style.setProperty(
-      "--dy",
-      String((e.clientY - rect.top) / rect.height - 0.5),
-    );
-  }
-  function reset(e: PointerEvent<HTMLDivElement>) {
-    e.currentTarget.style.removeProperty("--dx");
-    e.currentTarget.style.removeProperty("--dy");
-  }
+function Stage({
+  scene,
+  poster = false,
+  children,
+}: {
+  scene: Scene;
+  poster?: boolean;
+  children: ReactNode;
+}) {
+  const [kind, change] = useState<number>(scenes[scene]);
+  const [opened, lift] = useState(false);
+  const box = ["dashboard", "signup", "login", "onboarding"].includes(scene);
+  const Tag = poster ? "aside" : "header";
+  const fruit = fruits[kind];
   return (
-    <div
-      className="studio-art"
-      data-subject={subject}
-      onPointerMove={move}
-      onPointerDown={move}
-      onPointerLeave={reset}
-      onPointerCancel={reset}
-      onPointerUp={(e) => {
-        if (e.pointerType !== "mouse") reset(e);
-      }}
+    <Tag
+      className={
+        poster
+          ? "auth-aside studio-field"
+          : "page-heading studio-field studio-banner"
+      }
+      style={
+        { "--fruit-sky": fruit.sky, "--fruit-ink": fruit.ink } as CSSProperties
+      }
+      data-scene={scene}
     >
-      <span className="gel-beads" aria-hidden>
-        <i />
-        <i />
-        <i />
-      </span>
-      <span className="studio-far">
-        <Art name={far} eager />
-      </span>
-      {subject === "box" ? (
-        <ProduceBox />
-      ) : (
-        <span className="studio-subject">
-          <Art name={subject} eager />
-        </span>
-      )}
-      {subject === "box" ? (
-        <span className="studio-near">
-          <Art name={near} eager />
-        </span>
-      ) : (
-        <div className="studio-buddy">
-          <Fruit />
-        </div>
-      )}
-    </div>
+      <div aria-hidden className="orch-wash">
+        <i key={kind} />
+      </div>
+      {children}
+      <div className={poster ? "studio-poster" : "studio-art"}>
+        {opened ? (
+          <ProduceBox close={() => lift(false)} />
+        ) : (
+          <FruitStage
+            kind={kind}
+            change={change}
+            lift={box ? () => lift(true) : undefined}
+          />
+        )}
+      </div>
+    </Tag>
   );
 }
 
@@ -203,16 +195,10 @@ export function AccountLayout({
 }) {
   return (
     <div className="auth-page studio-account">
-      <aside className="auth-aside studio-field" data-tone={scenes[mode][0]}>
+      <Stage key={mode} scene={mode} poster>
         <Brand />
-        <div className="studio-poster">
-          <span aria-hidden>
-            <JellyType>Freshness</JellyType>
-          </span>
-          <StillLife scene={mode} />
-        </div>
         <h2>Good food starts with good routines.</h2>
-      </aside>
+      </Stage>
       <main className="auth-main" id="main">
         <div className="auth-form">{children}</div>
       </main>
@@ -236,12 +222,7 @@ export function StudioHeading({
       .reverse()
       .find((part): part is Scene => Object.hasOwn(scenes, part)) ?? "guides";
   return (
-    <header
-      key={pathname}
-      className="page-heading studio-field studio-banner"
-      data-tone={scenes[scene][0]}
-      data-scene={scene}
-    >
+    <Stage key={pathname} scene={scene}>
       <div className="studio-copy">
         <h1>
           <JellyType>{title}</JellyType>
@@ -249,7 +230,6 @@ export function StudioHeading({
         <p>{description}</p>
       </div>
       {children && <div className="row studio-actions">{children}</div>}
-      <StillLife scene={scene} />
-    </header>
+    </Stage>
   );
 }

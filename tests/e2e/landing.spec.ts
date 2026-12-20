@@ -51,6 +51,12 @@ test("camera controls and story lead to the storage simulator", async ({
     "aria-pressed",
     "true",
   );
+  await page.getByLabel("Storage temperature").fill("9");
+  await expect(page.locator(".lab .plot button").last()).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.locator(".lab .readings")).toContainText("Out of range");
   await page.getByRole("button", { name: "Reset fridge settings" }).click();
   await expect(page.getByLabel("Storage temperature")).toHaveValue("3.2");
   await expect(page.getByLabel("Days in storage")).toHaveValue("1");

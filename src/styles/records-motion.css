@@ -1,0 +1,55 @@
+.audit-change summary {
+  cursor: pointer;
+}
+.audit-change[open] summary,
+.delivery-records {
+  color: var(--green);
+  font-weight: 700;
+}
+.delivery-records span {
+  display: inline-block;
+}
+@media (hover: hover) and (pointer: fine) {
+  .probe-workspace .sparkline circle:hover {
+    r: 5px;
+  }
+  .delivery-records:hover,
+  .audit-change summary:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .audit-change[open] pre {
+    animation: audit-expand 190ms ease-out;
+  }
+  .probe-workspace .sparkline circle {
+    transition: r 150ms ease;
+  }
+  .probe-dialog .sparkline polyline {
+    stroke-dasharray: 1;
+    animation: trace-readings 380ms ease-out;
+  }
+  .delivery-records span {
+    transition: translate 180ms ease-out;
+  }
+  .delivery-records:focus-visible span {
+    translate: 3px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .delivery-records:hover span {
+      translate: 3px;
+    }
+  }
+}
+@keyframes audit-expand {
+  from {
+    opacity: 0.5;
+    translate: 0 -4px;
+  }
+}
+@keyframes trace-readings {
+  from {
+    stroke-dashoffset: 1;
+  }
+}

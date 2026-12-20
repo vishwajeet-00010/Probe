@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { Check, Clock3, TriangleAlert, X } from "lucide-react";
 export function Brand() {
@@ -69,7 +68,6 @@ export function Modal({
   onClose: () => void;
   drawer?: boolean;
 }) {
-  const reduced = useReducedMotion();
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -79,7 +77,7 @@ export function Modal({
   return (
     <dialog
       ref={ref}
-      className={drawer ? "drawer" : ""}
+      className={drawer ? "probe-dialog drawer" : "probe-dialog"}
       onCancel={onClose}
       aria-labelledby="dialog-heading"
       onClick={(e) => {
@@ -96,14 +94,7 @@ export function Modal({
           <X size={20} />
         </button>
       </div>
-      <motion.div
-        initial={reduced ? false : { opacity: 0, y: 5 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.16 }}
-        className="dialog-body"
-      >
-        {children}
-      </motion.div>
+      <div className="dialog-body">{children}</div>
     </dialog>
   );
 }
@@ -122,7 +113,7 @@ export function Field({
   children: React.ReactNode;
 }) {
   return (
-    <label>
+    <label className="probe-field">
       {label}
       {children}
     </label>

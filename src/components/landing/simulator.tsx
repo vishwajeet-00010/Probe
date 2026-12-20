@@ -122,8 +122,9 @@ export function Simulator({
           ))}
         </select>
       </div>
-      <div className="demo-chart">
+      <div className="demo-chart" data-spotlight="">
         <History
+            key={`${temp}:${limit}`}
           points={[3.2, 2.9, 3.5, 4.4, 3.6, 2.8, 3.4, 3.1, temp].map(
             (value, i) => ({ value, label: i === 8 ? "Now" : 8 - i + "h ago" }),
           )}

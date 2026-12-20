@@ -79,7 +79,7 @@ export function Showcase() {
           <h2>
             Built for your <em>kitchen.</em>
           </h2>
-          <div className="business-grid">
+          <div className="business-grid" data-reveal>
             <div className="team-list">
               {teams.map(([Icon, label], i) => (
                 <button
@@ -92,17 +92,7 @@ export function Showcase() {
                 </button>
               ))}
             </div>
-            <div
-              className="spot"
-              onPointerMove={(e) => {
-                if (e.pointerType !== "mouse") return;
-                const b = e.currentTarget.getBoundingClientRect();
-                e.currentTarget.style.setProperty(
-                  "--light",
-                  e.clientX - b.left + "px " + (e.clientY - b.top) + "px",
-                );
-              }}
-            >
+            <div className="spot" data-spotlight="">
               <motion.div
                 key={index}
                 initial={{ opacity: 0.45, y: 8 }}
@@ -121,7 +111,7 @@ export function Showcase() {
         </div>
       </section>
       <section className="devices probe-width" id="showcase">
-        <div>
+        <div data-reveal>
           <div className="kicker">Web &amp; mobile</div>
           <h2>
             One record.
@@ -137,26 +127,7 @@ export function Showcase() {
             Get started <ArrowRight size={18} />
           </Link>
         </div>
-        <div
-          className="pair"
-          onPointerMove={(e) => {
-            if (e.pointerType !== "mouse") return;
-            const el = e.currentTarget;
-            const { top, left, width, height } = el.getBoundingClientRect();
-            el.style.setProperty(
-              "--tilt",
-              ((e.clientX - left - width / 2) / width) * 9 + "deg",
-            );
-            el.style.setProperty(
-              "--pitch",
-              ((top + height / 2 - e.clientY) / height) * 6 + "deg",
-            );
-          }}
-          onPointerLeave={(e) => {
-            e.currentTarget.style.removeProperty("--tilt");
-            e.currentTarget.style.removeProperty("--pitch");
-          }}
-        >
+        <div className="pair" data-spotlight="track">
           <div className="laptop">
             <div className="flex items-center justify-between gap-4">
               <Brand />

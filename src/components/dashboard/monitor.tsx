@@ -28,7 +28,7 @@ export function Monitor({
   const deliveries = entries.filter((e) => e.type === "Delivery").slice(0, 3);
   return (
     <div className="dashboard-columns overview-grid">
-      <section className="card card-pad">
+      <section className="card card-pad" data-reveal>
         <div className="flex flex-wrap gap-3 items-center justify-between">
           <h2>Temperature history</h2>
           {current && (
@@ -90,7 +90,7 @@ export function Monitor({
           </div>
         )}
       </section>
-      <section className="card card-pad">
+      <section className="card card-pad" data-reveal>
         <div className="flex justify-between items-center">
           <h2>Recent deliveries</h2>
           <PackageOpen size={19} />

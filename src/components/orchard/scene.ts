@@ -14,7 +14,11 @@ const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
 // One transparent viewport follows the HTML controls. A single camera keeps
 // detached fruit, the carousel, and the moving lead in the same coordinate space.
-export function startScene(root: HTMLElement, canvas: HTMLCanvasElement) {
+export function startScene(
+  root: HTMLElement,
+  canvas: HTMLCanvasElement,
+  bounded = false,
+) {
   const context = canvas.getContext("webgl2", {
     alpha: true,
     antialias: true,
@@ -70,12 +74,23 @@ export function startScene(root: HTMLElement, canvas: HTMLCanvasElement) {
     dirty = true;
   };
   function move(e: PointerEvent) {
-    pointerX = e.clientX / w - 0.5;
-    pointerY = e.clientY / h - 0.5;
+    const box = bounded ? canvas.getBoundingClientRect() : null;
+    pointerX = clamp((e.clientX - (box?.left ?? 0)) / (w || 1)) - 0.5;
+    pointerY = clamp((e.clientY - (box?.top ?? 0)) / (h || 1)) - 0.5;
   }
   function lost(e: Event) {
     e.preventDefault();
     root.removeAttribute("data-rendered");
+  }
+  let visible = true;
+  const viewport = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    invalidate();
+  });
+  const resize = new ResizeObserver(invalidate);
+  if (bounded) {
+    viewport.observe(canvas);
+    resize.observe(canvas);
   }
   const observer = new MutationObserver(invalidate);
   observer.observe(root, {
@@ -102,15 +117,24 @@ export function startScene(root: HTMLElement, canvas: HTMLCanvasElement) {
     if (!alive) return;
     frame = requestAnimationFrame(paint);
     const still = root.hasAttribute("data-still");
-    if (document.hidden || context?.isContextLost() || (still && !dirty))
+    if (
+      !visible ||
+      document.hidden ||
+      context?.isContextLost() ||
+      (still && !dirty)
+    )
       return;
     const dt = Math.min(65, time - lastTime);
     lastTime = time;
     if (!still) clock += dt;
     dirty = false;
-    if (w !== innerWidth || h !== innerHeight) {
-      w = innerWidth;
-      h = innerHeight;
+    const bounds = bounded ? canvas.getBoundingClientRect() : null;
+    const width = Math.round(bounds?.width ?? innerWidth),
+      height = Math.round(bounds?.height ?? innerHeight);
+    if (!width || !height) return;
+    if (w !== width || h !== height) {
+      w = width;
+      h = height;
       camera.right = w;
       camera.top = h;
       camera.updateProjectionMatrix();
@@ -136,9 +160,9 @@ export function startScene(root: HTMLElement, canvas: HTMLCanvasElement) {
       let a = actors.get(el);
       if (
         r.bottom < 0 ||
-        r.top > h ||
+        r.top > innerHeight ||
         r.right < 0 ||
-        r.left > w ||
+        r.left > innerWidth ||
         r.width < 2 ||
         el.closest("[inert]")
       ) {
@@ -174,8 +198,8 @@ export function startScene(root: HTMLElement, canvas: HTMLCanvasElement) {
         : clamp((clock - (mesh.userData.hit ?? -2000)) / 720);
       const squash = Math.sin(impact * 16) * (1 - impact) * 0.25;
       const angle = Number(el.dataset.turn ?? 0);
-      const x = r.left + r.width / 2,
-        y = h - r.top - r.height / 2;
+      const x = r.left + r.width / 2 - (bounds?.left ?? 0),
+        y = h - r.top - r.height / 2 + (bounds?.top ?? 0);
       const radius = r.width * 0.463;
       const bob = still ? 0 : Math.sin(t * 2.05 + phase) * 0.022;
       const bend = still ? 0 : Number(el.dataset.bend ?? 0);
@@ -247,6 +271,8 @@ export function startScene(root: HTMLElement, canvas: HTMLCanvasElement) {
     alive = false;
     cancelAnimationFrame(frame);
     observer.disconnect();
+    viewport.disconnect();
+    resize.disconnect();
     window.removeEventListener("pointermove", move);
     window.removeEventListener("resize", invalidate);
     window.removeEventListener("scroll", invalidate);

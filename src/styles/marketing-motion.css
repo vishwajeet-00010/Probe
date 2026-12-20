@@ -1,0 +1,169 @@
+/* A chapter marker follows each block of copy through the reading area.
+   Keep text stationary and the marker complete without view timelines. */
+.public-chapters section {
+  position: relative;
+  padding-left: 20px;
+  border-left: 3px solid var(--line);
+}
+.public-chapters section::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -3px;
+  width: 3px;
+  background: var(--green);
+  transform-origin: top;
+}
+.marketing-main .template-symbol {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 20px;
+  border-radius: 14px;
+  background: var(--pale);
+  color: var(--green);
+}
+.marketing-main .pdf-feedback {
+  text-align: center;
+  color: var(--green);
+  font-weight: 600;
+}
+.marketing-main .pdf-feedback:empty {
+  position: absolute;
+}
+.marketing-main .card:focus-within {
+  border-color: var(--green);
+}
+.marketing-main .btn.primary:is(:focus-visible, :active) {
+  background-color: var(--ink);
+}
+.marketing-main label:focus-within {
+  color: var(--green);
+}
+.marketing-main label:focus-within :is(input, textarea) {
+  color: var(--ink);
+  border-color: var(--green);
+}
+.probe-foot nav a,
+.probe-head nav > a,
+.probe-head .nav-actions > a:not(.probe-action) {
+  background: linear-gradient(currentColor, currentColor) no-repeat left
+    bottom / 0 1px;
+}
+.probe-head nav > a {
+  background-position-y: calc(100% - 8px);
+}
+:is(.probe-head, .probe-foot) a:focus-visible {
+  background-size: 100% 1px;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and
+    (animation-range: cover 0% cover 42%) {
+    .public-chapters section {
+      view-timeline-name: --chapter;
+    }
+    .public-chapters section::before {
+      animation: chapter-fill linear both;
+      animation-timeline: --chapter;
+      animation-range: cover 0% cover 42%;
+    }
+  }
+  .probe-head .drop button svg {
+    transition: transform 180ms ease-out;
+  }
+  .marketing-main .btn {
+    transition:
+      background-color 160ms,
+      scale 120ms ease-out;
+  }
+  .marketing-main .btn:active:not(:disabled) {
+    scale: 0.98;
+  }
+  .probe-foot nav a,
+  .probe-head nav > a,
+  .probe-head .nav-actions > a:not(.probe-action) {
+    transition:
+      background-size 200ms ease-out,
+      color 160ms;
+  }
+  .marketing-main :is(label, input, textarea, form.card, tbody tr) {
+    transition:
+      color 180ms,
+      border-color 180ms,
+      background-color 180ms;
+  }
+  .marketing-main .pdf-feedback:not(:empty),
+  .marketing-main .lucide-check {
+    animation: pdf-confirm 240ms ease-out;
+  }
+  .marketing-main .lucide-loader-circle {
+    animation: pdf-busy 800ms linear infinite;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .probe-foot nav a:hover,
+  .probe-head nav > a:hover,
+  .probe-head .nav-actions > a:not(.probe-action):hover {
+    background-size: 100% 1px;
+  }
+  .marketing-main .feature-grid .card:hover {
+    border-color: color-mix(in srgb, var(--green) 42%, var(--line));
+    box-shadow: 0 14px 32px -18px #06362844;
+  }
+  .marketing-main .btn.primary:hover:not(:disabled) {
+    background-color: var(--ink);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .marketing-main .feature-grid .card {
+    transition:
+      border-color 200ms,
+      box-shadow 200ms;
+  }
+  .marketing-main .lucide-arrow-right,
+  .probe-head .probe-action svg {
+    transition: translate 180ms ease-out;
+  }
+  .marketing-main .btn:hover .lucide-arrow-right {
+    translate: 3px 0;
+  }
+  .probe-head .probe-action:hover svg {
+    translate: 2px -2px;
+  }
+  /* Shift the two layers independently and leave the link hit area fixed. */
+  .template-symbol,
+  .template-symbol svg {
+    transition: transform 240ms ease-out;
+  }
+  .feature-grid .card:hover .template-symbol {
+    transform: perspective(260px)
+      rotateX(calc((0.5 - var(--probe-y, 0.5)) * 24deg))
+      rotateY(calc((var(--probe-x, 0.5) - 0.5) * 24deg));
+  }
+  .feature-grid .card:hover .template-symbol svg {
+    transform: translate(
+      calc((var(--probe-x, 0.5) - 0.5) * 10px),
+      calc((var(--probe-y, 0.5) - 0.5) * 10px)
+    );
+  }
+}
+@keyframes chapter-fill {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes pdf-confirm {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+@keyframes pdf-busy {
+  to {
+    rotate: 1turn;
+  }
+}

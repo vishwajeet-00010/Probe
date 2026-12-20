@@ -1,0 +1,134 @@
+/* Keep the current row readable when focus moves to its actions. */
+.table-wrap tbody tr:focus-within {
+  background: var(--control, var(--pale));
+}
+.table-wrap tbody tr:focus-within > td:first-child {
+  box-shadow: inset 3px 0 var(--green);
+}
+@media (hover: hover) and (pointer: fine) {
+  .table-wrap tbody tr:hover > td:first-child {
+    box-shadow: inset 3px 0 var(--green);
+  }
+}
+
+:where(.probe-workspace, .probe-dialog) .probe-field:focus-within {
+  color: var(--green);
+}
+:is(.probe-workspace, .probe-dialog)
+  :is(.probe-field, .toolbar)
+  :is(input, select, textarea):focus:not(:user-invalid) {
+  border-color: var(--green);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 12%, transparent);
+}
+:where(.probe-workspace, .probe-dialog) .probe-field:has(:user-invalid) {
+  color: color-mix(in srgb, var(--red) 52%, var(--ink));
+}
+:is(.probe-workspace, .probe-dialog)
+  .probe-field
+  :is(input, select, textarea):user-invalid {
+  border-color: var(--red);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--red) 12%, transparent);
+}
+.probe-workspace .check-label input {
+  accent-color: var(--green);
+}
+.probe-workspace .check-label:has(:checked) {
+  color: var(--green);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Animate the top layer as one piece so the heading travels with the form. */
+  .probe-dialog[open] {
+    animation: probe-panel-in 210ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .probe-dialog.drawer[open] {
+    --panel-offset: 30px 0;
+    --panel-scale: 1;
+  }
+  .probe-dialog[open]::backdrop {
+    animation: probe-dim-in 160ms ease-out;
+  }
+  .toast[role="status"],
+  .probe-workspace .error {
+    --panel-offset: 0 6px;
+    --panel-scale: 1;
+    animation: probe-panel-in 180ms ease-out;
+  }
+  .probe-dialog [aria-busy="true"] > .lucide-loader-circle {
+    animation: probe-saving 800ms linear infinite;
+  }
+  .probe-workspace .probe-field,
+  .probe-workspace .check-label,
+  .table-wrap tbody td:first-child,
+  .probe-workspace :is(.probe-field, .toolbar) :is(input, select, textarea) {
+    transition:
+      color 150ms,
+      border-color 150ms,
+      box-shadow 150ms;
+  }
+  .probe-workspace .check-label input:checked:focus {
+    animation: probe-check-in 220ms ease-out;
+  }
+
+  /* A rising tint sits behind the label, preserving each page's button colors. */
+  .probe-workspace .btn.primary {
+    position: relative;
+    isolation: isolate;
+  }
+  .probe-workspace .btn.primary::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    inset: 0;
+    border-radius: inherit;
+    z-index: -1;
+    background: currentColor;
+    opacity: 0.1;
+    clip-path: inset(100% 0 0);
+    transition: clip-path 230ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .probe-workspace .btn.primary:focus-visible::before {
+    clip-path: inset(0);
+  }
+  .table-wrap .icon-btn > .lucide-arrow-up-right,
+  .probe-dialog .dialog-title .icon-btn > svg {
+    transition: transform 190ms ease-out;
+  }
+  .table-wrap .icon-btn:focus-visible > .lucide-arrow-up-right {
+    transform: translate(2px, -2px);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .probe-workspace .btn.primary:not(:disabled):hover::before {
+      clip-path: inset(0);
+    }
+    .table-wrap .icon-btn:hover > .lucide-arrow-up-right {
+      transform: translate(2px, -2px);
+    }
+    .probe-dialog .dialog-title .icon-btn:hover > svg {
+      transform: rotate(90deg);
+    }
+  }
+}
+
+@keyframes probe-panel-in {
+  from {
+    opacity: 0;
+    translate: var(--panel-offset, 0 12px);
+    scale: var(--panel-scale, 0.985);
+  }
+}
+@keyframes probe-dim-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes probe-saving {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes probe-check-in {
+  45% {
+    scale: 1.15;
+  }
+}

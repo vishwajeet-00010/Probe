@@ -6,6 +6,7 @@ import { Plus } from "lucide-react";
 import { Empty } from "../ui";
 import { ActionForm } from "../forms";
 import { Heading } from "./heading";
+import "@/styles/records-motion.css";
 export function Suppliers() {
   const { state } = useApp(),
     [add, setAdd] = useState(false);
@@ -20,7 +21,7 @@ export function Suppliers() {
           Add supplier
         </button>
       </Heading>
-      <div className="card table-wrap">
+      <div className="card table-wrap" data-reveal>
         <table>
           <thead>
             <tr>
@@ -66,9 +67,11 @@ export function Suppliers() {
         </table>
         {!state.suppliers.length && <Empty />}
       </div>
-      <p className="muted" style={{ marginTop: 16 }}>
+      <p className="muted" data-reveal style={{ marginTop: 16 }}>
         Rates use currently loaded delivery records.{" "}
-        <Link href="/app/logs">View delivery records →</Link>
+        <Link className="delivery-records" href="/app/logs">
+          View delivery records <span aria-hidden="true">&rarr;</span>
+        </Link>
       </p>
       {add && (
         <ActionForm

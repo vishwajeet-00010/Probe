@@ -47,6 +47,20 @@
     ),
     linear-gradient(110deg, #fafcf8 25%, #f5faf6 65%, #e6f6eb);
 }
+.environment::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 46% 68% at 75% 50%,
+    #ffcd8dd1,
+    transparent
+  );
+  opacity: 0;
+}
+.journey[data-warning="true"] .environment::after {
+  opacity: 1;
+}
 .lab-grid {
   position: absolute;
   inset: -20px;
@@ -275,6 +289,10 @@
   --signal: #08754d;
   --tint: #dcf8e9;
 }
+.sensor-food[data-alert="true"] {
+  --signal: #9e480e;
+  --tint: #ffedd5;
+}
 .sensor-status {
   bottom: 13%;
   left: 3%;
@@ -283,7 +301,7 @@
   position: absolute;
   left: 100%;
   width: 3.6em;
-  border-top: 1px solid #16a271;
+  border-top: 1px solid var(--signal);
   top: 50%;
 }
 .sensor i:after {
@@ -291,11 +309,11 @@
   position: absolute;
   right: -0.4em;
   top: -0.42em;
-  background: #00b779;
+  background: var(--signal);
   width: 0.82em;
   height: 0.82em;
   border-radius: 50%;
-  box-shadow: 0 0 0 4px #0abd8070;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--signal) 25%, transparent);
   border: 2px solid white;
 }
 .sensor-food i {
@@ -480,6 +498,9 @@
 .problem button span {
   font-size: 22px;
 }
+.problem button[aria-expanded="true"] span {
+  transform: rotate(45deg);
+}
 .step button span {
   font: 13px monospace;
 }
@@ -503,6 +524,31 @@
 }
 .workflow {
   height: 265svh;
+}
+.workflow-progress {
+  display: flex;
+  gap: 4px;
+  width: clamp(100px, 10vw, 152px);
+  margin-left: auto;
+}
+.workflow-progress i {
+  flex: 1;
+  margin: 0;
+  box-shadow: none;
+  height: 4px;
+  border-radius: 4px;
+  background: #c6dece;
+  overflow: hidden;
+}
+.workflow-progress i::after {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--green);
+  transform-origin: left;
+  transform: scaleX(
+    clamp(0, var(--progress, var(--active-step)) - var(--segment), 1)
+  );
 }
 .workflow > .story-section {
   position: sticky;
@@ -631,9 +677,7 @@
 .spot {
   padding: clamp(30px, 4vw, 66px);
   border: 1px solid #76c49056;
-  background:
-    radial-gradient(360px at var(--light, 80% 0%), #2ba66c50, transparent),
-    #0b3c30;
+  background: radial-gradient(360px at 80% 0%, #2ba66c50, transparent), #0b3c30;
   border-radius: 20px;
 }
 .spot svg,
@@ -661,7 +705,8 @@
   position: relative;
   perspective: 1300px;
   color: #062c22;
-  --tilt: 0deg;
+  --tilt: calc((var(--probe-x, 0.5) - 0.5) * 9deg);
+  --pitch: calc((0.5 - var(--probe-y, 0.5)) * 6deg);
 }
 .laptop,
 .phone {
@@ -728,6 +773,97 @@
   margin-top: 30px;
   border-radius: 10px;
   font-size: 12px;
+}
+
+@keyframes probe-reading-in {
+  from {
+    opacity: 0.45;
+    translate: 0 6px;
+  }
+}
+@keyframes probe-device-in {
+  from {
+    translate: 0 var(--travel);
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .journey .sensor-food,
+  .journey .problem p,
+  .journey .step p {
+    animation: probe-reading-in 240ms ease-out;
+  }
+  .journey .environment::after {
+    transition: opacity 450ms ease;
+  }
+  .journey .sensor-icon,
+  .journey .lab-note,
+  .journey .alert-note,
+  .journey .categories button,
+  .probe-home .team-list button {
+    transition:
+      background-color 180ms,
+      color 180ms,
+      border-color 180ms;
+  }
+  .journey .problem button span,
+  .journey .step button svg,
+  .journey .categories svg,
+  .journey .reset-settings svg,
+  .journey .stage-tools button svg,
+  .journey .scroll-hint span,
+  .journey .try-link svg,
+  .probe-home .team-list svg,
+  .probe-home .spot a svg {
+    transition: transform 240ms ease-out;
+  }
+  .journey .mini-unit i {
+    transition:
+      top 240ms ease-out,
+      border-color 180ms;
+  }
+  .journey .step.selected button svg {
+    transform: scale(1.14);
+  }
+  @supports (animation-timeline: view()) {
+    .probe-home .pair {
+      view-timeline-name: --device-pair;
+    }
+    .probe-home .laptop,
+    .probe-home .phone {
+      --travel: 35px;
+      animation: probe-device-in ease-out both;
+      animation-timeline: --device-pair;
+      animation-range: entry 0% cover 45%;
+    }
+    .probe-home .phone {
+      --travel: 88px;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .journey .step button:hover,
+  .journey .problem button:hover {
+    color: var(--green);
+  }
+  .journey .step button:hover svg,
+  .journey .categories button:hover svg,
+  .probe-home .team-list button:hover svg {
+    transform: translateY(-2px) rotate(-7deg);
+  }
+  .journey .scroll-hint:hover span,
+  .journey .try-link:hover svg {
+    transform: translateY(4px);
+  }
+  .journey .reset-settings:hover svg,
+  .journey .stage-tools button:hover svg {
+    transform: rotate(-45deg);
+  }
+  .probe-home .spot a:hover svg {
+    transform: translate(3px, -3px);
+  }
 }
 
 @media (max-width: 1120px) {
@@ -1029,9 +1165,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .spot {
-    --light: 80% 0% !important;
-  }
   .pair {
     --tilt: 0deg !important;
   }

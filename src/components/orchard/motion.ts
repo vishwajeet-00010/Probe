@@ -98,13 +98,25 @@ export function useJourney(root: Host, still: boolean) {
       window.removeEventListener("resize", schedule);
     };
   }, [root, still]);
+  useFruitScene(root);
+  return { step, part };
+}
+
+export function useFruitScene(root: Host, bounded = false) {
   useEffect(() => {
     const el = root.current!;
+    if (
+      bounded &&
+      (navigator as Navigator & { connection?: { saveData?: boolean } })
+        .connection?.saveData
+    )
+      return;
     let dispose: (() => void) | undefined,
       closed = false;
     import("./scene")
       .then(({ startScene }) => {
-        if (!closed) dispose = startScene(el, el.querySelector("canvas")!);
+        if (!closed)
+          dispose = startScene(el, el.querySelector("canvas")!, bounded);
       })
       .catch(() => {
         /* The local fruit portraits also work without WebGL. */
@@ -113,8 +125,7 @@ export function useJourney(root: Host, still: boolean) {
       closed = true;
       dispose?.();
     };
-  }, [root]);
-  return { step, part };
+  }, [root, bounded]);
 }
 
 export function usePop() {

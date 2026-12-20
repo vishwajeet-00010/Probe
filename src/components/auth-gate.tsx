@@ -256,7 +256,11 @@ function Panel({
   return (
     <main id="main" className="marketing-main">
       <Brand />
-      <div className="stack" style={{ maxWidth: 520, marginTop: 40 }}>
+      <div
+        className="stack"
+        data-reveal
+        style={{ maxWidth: 520, marginTop: 40 }}
+      >
         <h1>{title}</h1>
         {children}
       </div>

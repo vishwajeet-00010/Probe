@@ -1,5 +1,11 @@
 @import "tailwindcss";
 @import "@fontsource-variable/manrope";
+@font-face {
+  font-family: "Probe Bagel";
+  src: url("/bagel-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
 :root {
   --bg: #f8faf9;
   --surface: #fff;

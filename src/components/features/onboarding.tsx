@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Field } from "../ui";
 import { Heading } from "./heading";
+import "@/styles/management-motion.css";
 const steps = [
   "Business information",
   "Business type",
@@ -44,15 +45,22 @@ export function Onboarding() {
         className="card card-pad stack"
         style={{ maxWidth: 700, margin: "auto" }}
       >
-        <div className="row between">
+        <div className="row between" aria-live="polite" aria-atomic="true">
           <h2>{steps[step]}</h2>
           <small>Step {step + 1} of 10</small>
         </div>
-        <div className="progress">
+        <div
+          className="progress setup-progress"
+          role="progressbar"
+          aria-label="Business setup"
+          aria-valuenow={step + 1}
+          aria-valuemax={steps.length}
+        >
           <span style={{ width: `${(step + 1) * 10}%` }} />
         </div>
         <form
           className="stack"
+          data-reveal
           key={step}
           onSubmit={async (e) => {
             e.preventDefault();
@@ -144,7 +152,7 @@ export function Onboarding() {
             >
               Back
             </button>
-            <button className="btn primary" disabled={busy}>
+            <button className="btn primary" data-spotlight disabled={busy}>
               {step === 9 ? "Go to dashboard" : "Save & continue"}
             </button>
           </div>

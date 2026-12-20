@@ -47,10 +47,16 @@ export default async function Page({
   return (
     <MarketingLayout>
       <article className="prose">
-        <h1>{t.title}</h1>
-        <p>{t.description}</p>
-        <p>{t.use}</p>
-        <div className="card table-wrap" style={{ margin: "25px 0" }}>
+        <header data-reveal>
+          <h1>{t.title}</h1>
+          <p>{t.description}</p>
+          <p>{t.use}</p>
+        </header>
+        <div
+          data-reveal
+          className="card table-wrap"
+          style={{ margin: "25px 0" }}
+        >
           <table>
             <thead>
               <tr>
@@ -79,23 +85,33 @@ export default async function Page({
             </tbody>
           </table>
         </div>
-        <a
-          className="btn primary"
-          href={`/generator?equipment=${encodeURIComponent(t.title)}`}
-        >
-          Create printable PDF
-        </a>{" "}
-        <Link className="btn" href="/generator">
-          Customise your log
-        </Link>
-        <h2>Do I need an account?</h2>
-        <p>
-          No. Downloads are free without signup. We do not collect your email.
-        </p>
-        <h2>Does this guarantee compliance?</h2>
-        <p>
-          No. Adapt the record to your food-safety plan and local requirements.
-        </p>
+        <div data-reveal className="flex flex-wrap gap-3">
+          <a
+            className="btn primary"
+            href={`/generator?equipment=${encodeURIComponent(t.title)}`}
+          >
+            Create printable PDF
+          </a>
+          <Link className="btn" href="/generator">
+            Customise your log
+          </Link>
+        </div>
+        <div className="public-chapters">
+          <section data-reveal>
+            <h2>Do I need an account?</h2>
+            <p>
+              No. Downloads are free without signup. We do not collect your
+              email.
+            </p>
+          </section>
+          <section data-reveal>
+            <h2>Does this guarantee compliance?</h2>
+            <p>
+              No. Adapt the record to your food-safety plan and local
+              requirements.
+            </p>
+          </section>
+        </div>
       </article>
       <script
         type="application/ld+json"

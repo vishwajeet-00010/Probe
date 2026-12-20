@@ -1,0 +1,33 @@
+.probe-workspace .inbox-item[data-read="false"] {
+  background-color: color-mix(in srgb, var(--green) 6%, transparent);
+}
+.inbox-item .inbox-icon {
+  color: var(--muted);
+}
+.inbox-item[data-read="false"] .inbox-icon {
+  color: var(--green);
+  fill: color-mix(in srgb, var(--green) 20%, transparent);
+}
+.probe-workspace .alert-preference {
+  padding: 8px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.probe-workspace .alert-preference:has(:checked) {
+  background-color: var(--pale);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .probe-workspace .setup-progress > span {
+    transition: width 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .probe-workspace :is(.alert-preference, .inbox-item) {
+    transition:
+      background-color 230ms ease,
+      color 160ms ease;
+  }
+  .inbox-item .inbox-icon {
+    transition:
+      color 200ms ease,
+      fill 200ms ease;
+  }
+}

@@ -24,7 +24,7 @@ export function Checklists() {
           Create template
         </button>
       </Heading>
-      <div className="notice" style={{ marginBottom: 22 }}>
+      <div className="notice" data-reveal style={{ marginBottom: 22 }}>
         Templates are versioned. Changes apply to future records; historical
         references stay unchanged.
       </div>
@@ -34,7 +34,12 @@ export function Checklists() {
             (v) => v.id === t.currentVersionId,
           );
           return (
-            <article className="card card-pad" key={t.id}>
+            <article
+              className="card card-pad"
+              key={t.id}
+              data-reveal
+              data-spotlight
+            >
               <div className="row between">
                 <span className="metric-icon">
                   <FileText size={20} />

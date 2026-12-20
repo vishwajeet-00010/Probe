@@ -49,6 +49,7 @@ export function Reports() {
       </Heading>
       <div
         className="card card-pad row between"
+        data-spotlight
         style={{ background: "var(--pale)", marginBottom: 24 }}
       >
         <div>
@@ -61,7 +62,7 @@ export function Reports() {
         </div>
         <FileCheck2 size={42} strokeWidth={1} />
       </div>
-      <section className="card">
+      <section className="card" data-reveal>
         <div className="card-head">
           <h2>Report history</h2>
           <small>{state.reports.length} reports</small>
@@ -135,12 +136,12 @@ export function Reports() {
         )}
       </section>
       {state.shareLinks.length > 0 && (
-        <section className="card" style={{ marginTop: 24 }}>
+        <section className="card" data-reveal style={{ marginTop: 24 }}>
           <div className="card-head">
             <h2>Inspector links</h2>
           </div>
           {state.shareLinks.map((l) => (
-            <div className="card-pad row between" key={l.id}>
+            <div className="card-pad row between" key={l.id} data-spotlight>
               <div>
                 <p>
                   Report {l.reportId.slice(0, 8)} · {l.accesses} accesses

@@ -62,25 +62,37 @@ const steps = [
 ] as const;
 const problems = [
   [
+    BellRing,
     "Temperature drift",
     "A fridge can warm between checks. Compare readings across shifts and follow up on excursions.",
+    "Temperature drift",
+    "3.2 → 7.0 °C",
   ],
   [
+    Leaf,
     "Spoilage and missed dates",
     "A thermometer cannot tell you when food expires. Check the label and record stock rotation as part of the routine.",
+    "Sample label",
+    "Past use-by",
   ],
   [
+    ClipboardCheck,
     "Missing paperwork",
     "Paper logs can get separated from corrective notes. Probe keeps the original entry and its follow-up together.",
+    "Paper log",
+    "Missing entry",
   ],
   [
+    FileCheck,
     "Inspection gaps",
     "When an inspector asks for evidence, filter the logs and prepare a dated report.",
+    "Inspection pack",
+    "Report missing",
   ],
-];
+] as const;
 export function Journey() {
   const root = useRef<HTMLDivElement>(null);
-  const { rig, phase, step, go, reduced } = useSequence(root);
+  const { rig, phase, step, go, reduced } = useSequence(root, steps.length);
   const [temp, setTemp] = useState(3.2),
     [limit, setLimit] = useState(5),
     [days, setDays] = useState(1),
@@ -98,12 +110,17 @@ export function Journey() {
   const [problem, setProblem] = useState(0);
   const sim = phase === "simulator",
     story = phase === "how";
-  const reading = sim ? temp : story && step === 3 ? 7 : 3.2;
+  const challenge = phase === "challenges" && problem >= 0;
+  const reading = sim
+    ? temp
+    : (story && step === 3) || (challenge && problem === 0)
+      ? 7
+      : 3.2;
   const warning = outOfRange(reading, 0, sim ? limit : 5);
-  const [Icon, , , label, value] = steps[step];
+  const [Icon, , , label, value] = challenge ? problems[problem] : steps[step];
   return (
     <MotionConfig reducedMotion="user">
-      <div ref={root} className="journey">
+      <div ref={root} className="journey" data-warning={warning}>
         <div className="environment" aria-hidden="true">
           <div className="lab-grid" />
           <div className="motes">
@@ -200,20 +217,38 @@ export function Journey() {
                     </svg>
                     <i />
                   </div>
-                  <div className="sensor sensor-food">
+                  <div
+                    className="sensor sensor-food"
+                    data-alert={
+                      challenge || (story && warning) || (sim && days > 3)
+                    }
+                    key={
+                      story
+                        ? "step-" + step
+                        : challenge
+                          ? "problem-" + problem
+                          : phase
+                    }
+                  >
                     <span className="sensor-icon">
-                      {story ? <Icon /> : sim ? <ClipboardCheck /> : <Leaf />}
+                      {story || challenge ? (
+                        <Icon />
+                      ) : sim ? (
+                        <ClipboardCheck />
+                      ) : (
+                        <Leaf />
+                      )}
                     </span>
                     <div>
                       <span>
-                        {story
+                        {story || challenge
                           ? label
                           : sim
                             ? "Sample label"
                             : "Freshness check"}
                       </span>
                       <b>
-                        {story
+                        {story || challenge
                           ? value
                           : sim
                             ? days > 3
@@ -299,20 +334,16 @@ export function Journey() {
               <h2>
                 What slips through the <em>cracks?</em>
               </h2>
-              {problems.map(([title, copy], i) => (
+              {problems.map(([, title, copy], i) => (
                 <div className="problem" key={title}>
                   <button
                     aria-expanded={problem === i}
                     onClick={() => setProblem(i === problem ? -1 : i)}
                   >
                     {title}
-                    <span>{problem === i ? "−" : "+"}</span>
+                    <span aria-hidden="true">+</span>
                   </button>
-                  {problem === i && (
-                    <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                      {copy}
-                    </motion.p>
-                  )}
+                  {problem === i && <p>{copy}</p>}
                 </div>
               ))}
             </div>
@@ -320,7 +351,21 @@ export function Journey() {
           <section id="how" className="workflow">
             <div className="story-section">
               <div>
-                <div className="kicker">How it works</div>
+                <div className="kicker">
+                  How it works
+                  <span
+                    className="workflow-progress"
+                    aria-hidden="true"
+                    style={{ "--active-step": step + 1 } as React.CSSProperties}
+                  >
+                    {steps.map(([, title], i) => (
+                      <i
+                        key={title}
+                        style={{ "--segment": i } as React.CSSProperties}
+                      />
+                    ))}
+                  </span>
+                </div>
                 <h2>
                   From first check to <em>inspection.</em>
                 </h2>
@@ -334,14 +379,7 @@ export function Journey() {
                       {title}
                       <span>0{i + 1}</span>
                     </button>
-                    {i === step && (
-                      <motion.p
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                      >
-                        {desc}
-                      </motion.p>
-                    )}
+                    {i === step && <p>{desc}</p>}
                   </div>
                 ))}
                 <a href="#simulator" className="try-link">

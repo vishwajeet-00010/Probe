@@ -20,6 +20,8 @@ export function Issues() {
   const card = (i: Issue) => (
     <button
       className="card card-pad"
+      data-spotlight
+      data-reveal
       key={i.id}
       style={{ width: "100%", textAlign: "left" }}
       onClick={() => setSelected(i)}
@@ -57,7 +59,7 @@ export function Issues() {
           Create issue
         </button>
       </Heading>
-      <div className="toolbar">
+      <div className="toolbar" data-reveal>
         <select
           aria-label="Filter severity"
           value={severity}
@@ -153,7 +155,7 @@ function IssueDialog({
         </div>
         <h2>Corrective-action timeline</h2>
         {issue.timeline.map((t, i) => (
-          <div key={i} className="notice">
+          <div key={i} className="notice" data-reveal>
             <strong>
               {t.status} · {t.actor}
             </strong>

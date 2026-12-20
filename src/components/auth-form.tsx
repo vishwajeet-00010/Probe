@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowRight, Check, LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -18,6 +19,8 @@ import { clientAuth, localFirebase } from "@/lib/firebase/client";
 import { Brand, Field } from "./ui";
 import { LoginEmail, rememberEmail } from "./recent-emails";
 import "@/styles/recent-emails.css";
+import "@/styles/auth-motion.css";
+
 export function AuthForm({
   signup = false,
   reset = false,
@@ -27,7 +30,8 @@ export function AuthForm({
 }) {
   const router = useRouter(),
     [remember, setRemember] = useState(true),
-    [busy, setBusy] = useState(false),
+    [pending, setPending] = useState<"form" | "google" | "apple" | null>(null),
+    busy = pending !== null,
     [message, setMessage] = useState(""),
     [error, setError] = useState("");
   // Firebase keeps the session in the browser; /app resolves the organization.
@@ -47,7 +51,7 @@ export function AuthForm({
     router.push("/app/dashboard");
   }
   async function provider(type: "google" | "apple") {
-    setBusy(true);
+    setPending(type);
     setError("");
     try {
       const result = await signInWithPopup(
@@ -60,14 +64,15 @@ export function AuthForm({
     } catch (e) {
       setError(e instanceof Error ? e.message : "Sign-in failed.");
     } finally {
-      setBusy(false);
+      setPending(null);
     }
   }
   return (
     <div className="auth-page">
-      <aside className="auth-aside">
+      <aside className="auth-aside" data-spotlight>
         <Brand />
-        <div>
+        <div className="auth-produce" aria-hidden="true" />
+        <div data-reveal>
           <span className="eyebrow">LESS PAPER. MORE PEACE OF MIND.</span>
           <h2 style={{ margin: "20px 0" }}>
             Good food starts with good routines.
@@ -81,7 +86,7 @@ export function AuthForm({
       </aside>
       <main className="auth-main" id="main">
         <div className="auth-form">
-          <h1>
+          <h1 data-reveal>
             {reset
               ? "Reset your password"
               : signup
@@ -110,7 +115,7 @@ export function AuthForm({
               e.preventDefault();
               setError("");
               setMessage("");
-              setBusy(true);
+              setPending("form");
               const f = new FormData(e.currentTarget),
                 email = String(f.get("email")),
                 password = String(f.get("password"));
@@ -143,7 +148,7 @@ export function AuthForm({
                   e instanceof Error ? e.message : "Unable to continue.",
                 );
               } finally {
-                setBusy(false);
+                setPending(null);
               }
             }}
           >
@@ -161,15 +166,24 @@ export function AuthForm({
               </Field>
             )}
             {!reset && (
-              <Field label="Password">
-                <input
-                  type="password"
-                  name="password"
-                  minLength={signup ? 10 : 1}
-                  autoComplete={signup ? "new-password" : "current-password"}
-                  required
-                />
-              </Field>
+              <div className="auth-password">
+                <Field label="Password">
+                  <input
+                    type="password"
+                    name="password"
+                    minLength={signup ? 10 : 1}
+                    autoComplete={signup ? "new-password" : "current-password"}
+                    aria-describedby={signup ? "password-hint" : undefined}
+                    required
+                  />
+                </Field>
+                {signup && (
+                  <small id="password-hint">
+                    <Check size={14} aria-hidden />
+                    At least 10 characters
+                  </small>
+                )}
+              </div>
             )}
             {!reset && (
               <div className="account-options">
@@ -195,14 +209,24 @@ export function AuthForm({
                 )}
               </div>
             )}
-            <button className="btn primary" disabled={busy}>
-              {busy
+            <button
+              className="btn primary"
+              disabled={busy}
+              aria-busy={pending === "form"}
+              data-spotlight
+            >
+              {pending === "form"
                 ? "Please wait…"
                 : reset
                   ? "Send reset link"
                   : signup
                     ? "Create account"
                     : "Sign in"}
+              {pending === "form" ? (
+                <LoaderCircle size={16} aria-hidden />
+              ) : (
+                <ArrowRight size={16} aria-hidden />
+              )}
             </button>
           </form>
           {!reset && !localFirebase && (
@@ -213,16 +237,24 @@ export function AuthForm({
                   className="btn"
                   style={{ flex: 1 }}
                   disabled={busy}
+                  aria-busy={pending === "google"}
                   onClick={() => provider("google")}
                 >
+                  {pending === "google" && (
+                    <LoaderCircle size={16} aria-hidden />
+                  )}
                   Google
                 </button>
                 <button
                   className="btn"
                   style={{ flex: 1 }}
                   disabled={busy}
+                  aria-busy={pending === "apple"}
                   onClick={() => provider("apple")}
                 >
+                  {pending === "apple" && (
+                    <LoaderCircle size={16} aria-hidden />
+                  )}
                   Apple
                 </button>
               </div>

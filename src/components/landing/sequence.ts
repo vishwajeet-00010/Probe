@@ -10,7 +10,10 @@ export interface Rig {
   frames: Set<() => void>;
 }
 type Phase = "overview" | "challenges" | "how" | "simulator";
-export function useSequence(root: RefObject<HTMLElement | null>) {
+export function useSequence(
+  root: RefObject<HTMLElement | null>,
+  stepCount: number,
+) {
   const rig = useRef<Rig>({
     x: 0,
     y: 0,
@@ -27,12 +30,15 @@ export function useSequence(root: RefObject<HTMLElement | null>) {
     const host = root.current!;
     const scene = rig.current;
     const how = host.querySelector<HTMLElement>("#how")!;
+    const progress = how.querySelector<HTMLElement>(".workflow-progress")!;
     const challenges = host.querySelector<HTMLElement>("#challenges")!;
     const simulator = host.querySelector<HTMLElement>("#simulator")!;
     Object.assign(scene, { zoom: 0, open: 0, scan: 0, x: 0, y: 0 });
-    const media = matchMedia("(max-width: 760px), (max-height: 660px)");
+    const media = matchMedia(
+      "(max-width: 760px), (max-height: 660px), (prefers-reduced-motion: reduce)",
+    );
     const cursor = (e: PointerEvent) => {
-      if (reduced || e.pointerType !== "mouse") return;
+      if (compact() || e.pointerType !== "mouse") return;
       scene.x = (e.clientX / innerWidth) * 2 - 1;
       scene.y = (e.clientY / innerHeight) * 2 - 1;
       host.style.setProperty("--dx", scene.x * 12 + "px");
@@ -41,13 +47,13 @@ export function useSequence(root: RefObject<HTMLElement | null>) {
     };
     const compact = () => reduced || media.matches;
     function sync() {
-      const line = innerHeight * 0.55;
+      const line = Math.floor(innerHeight * 0.55);
       const here =
-        simulator.getBoundingClientRect().top < line
+        simulator.getBoundingClientRect().top <= line
           ? "simulator"
-          : how.getBoundingClientRect().top < line
+          : how.getBoundingClientRect().top <= line
             ? "how"
-            : challenges.getBoundingClientRect().top < line
+            : challenges.getBoundingClientRect().top <= line
               ? "challenges"
               : "overview";
       setPhase(here);
@@ -61,6 +67,20 @@ export function useSequence(root: RefObject<HTMLElement | null>) {
         });
         scene.frames.forEach((draw) => draw());
       }
+    }
+    // Use the same entry line for the observer and the phase calculation.
+    // Pixel margins keep the trigger aligned with the viewport height on resize.
+    let observer: IntersectionObserver;
+    function watchSections() {
+      observer?.disconnect();
+      const line = Math.floor(innerHeight * 0.55);
+      observer = new IntersectionObserver(sync, {
+        rootMargin: `0px 0px -${innerHeight - line}px 0px`,
+      });
+      host
+        .querySelectorAll(".voyage > section")
+        .forEach((section) => observer.observe(section));
+      sync();
     }
     let cancelled = false,
       version = 0,
@@ -106,20 +126,23 @@ export function useSequence(root: RefObject<HTMLElement | null>) {
             { open: 0.85, ease: "power1.inOut", duration: 0.82 },
             0.15,
           );
+        progress.style.setProperty("--progress", "0");
         const steps = ScrollTrigger.create({
           trigger: how,
           start: "top 80px",
           end: "bottom bottom",
           onUpdate: (self) => {
-            setStep(Math.min(4, Math.floor(self.progress * 5)));
+            const position = self.progress * stepCount;
+            setStep(Math.min(stepCount - 1, Math.floor(position)));
+            progress.style.setProperty("--progress", String(position));
             scene.zoom = 1 - 0.85 * self.progress;
-            scene.scan = (self.progress * 5) % 1;
+            scene.scan = position % 1;
             draw();
           },
         });
         seek.current = (i) => {
           lenis.scrollTo(
-            steps.start + ((steps.end - steps.start) * (i + 0.45)) / 5,
+            steps.start + ((steps.end - steps.start) * (i + 0.45)) / stepCount,
             { immediate: true },
           );
           setStep(i);
@@ -138,6 +161,7 @@ export function useSequence(root: RefObject<HTMLElement | null>) {
       }, host);
       dispose = () => {
         seek.current = null;
+        progress.style.removeProperty("--progress");
         context.revert();
         gsap.ticker.remove(tick);
         lenis.destroy();
@@ -147,23 +171,26 @@ export function useSequence(root: RefObject<HTMLElement | null>) {
       dispose();
       dispose = () => {};
       Object.assign(scene, { zoom: 0, open: 0, scan: 0, x: 0, y: 0 });
+      host.style.removeProperty("--dx");
+      host.style.removeProperty("--dy");
       scene.frames.forEach((draw) => draw());
       sync();
       void mount();
     }
-    sync();
+    watchSections();
     void mount();
     host.addEventListener("pointermove", cursor);
-    window.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", watchSections);
     media.addEventListener("change", rebuild);
     return () => {
       cancelled = true;
       dispose();
       host.removeEventListener("pointermove", cursor);
-      window.removeEventListener("scroll", sync);
+      observer.disconnect();
+      window.removeEventListener("resize", watchSections);
       media.removeEventListener("change", rebuild);
     };
-  }, [reduced, root]);
+  }, [reduced, root, stepCount]);
   return {
     rig,
     phase,

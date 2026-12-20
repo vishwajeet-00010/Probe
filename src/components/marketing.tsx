@@ -1,4 +1,5 @@
 import "@/styles/nav.css";
+import "@/styles/marketing-motion.css";
 import Link from "next/link";
 import { Navigation } from "./landing/navigation";
 import { Brand } from "./ui";
@@ -16,7 +17,10 @@ export function MarketingLayout({
         {children}
       </main>
       <footer className="probe-foot">
-        <div className="probe-width flex flex-wrap items-center justify-between gap-6">
+        <div
+          data-reveal
+          className="probe-width flex flex-wrap items-center justify-between gap-6"
+        >
           <Brand />
           <nav className="flex flex-wrap gap-5" aria-label="Footer">
             {[

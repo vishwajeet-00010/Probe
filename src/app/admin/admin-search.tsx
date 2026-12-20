@@ -25,12 +25,12 @@ export function AdminSearch() {
   if (!allowed)
     return (
       <main id="main" className="marketing-main">
-        <h1>Page not found</h1>
+        <h1 data-reveal>Page not found</h1>
       </main>
     );
   return (
     <main id="main" className="marketing-main">
-      <h1>Probe internal administration</h1>
+      <h1 data-reveal>Probe internal administration</h1>
       <p className="muted">
         Metadata-only organization search. Operational record content is not
         included.
@@ -54,10 +54,12 @@ export function AdminSearch() {
           placeholder="Business name prefix"
           aria-label="Search organizations"
         />
-        <button className="btn">Search</button>
+        <button className="btn" data-spotlight>
+          Search
+        </button>
       </form>
       {error && <p className="error">{error}</p>}
-      <div className="card table-wrap">
+      <div className="card table-wrap" data-reveal>
         <table>
           <thead>
             <tr>
@@ -77,7 +79,7 @@ export function AdminSearch() {
           </tbody>
         </table>
       </div>
-      <div className="notice" style={{ marginTop: 25 }}>
+      <div className="notice" data-reveal style={{ marginTop: 25 }}>
         Paid status lives in RevenueCat. Impersonation, trial overrides and
         feature flags are not available.
       </div>

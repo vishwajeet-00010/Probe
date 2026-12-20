@@ -78,7 +78,7 @@ export function Logs() {
           Add record
         </button>
       </Heading>
-      <div className="toolbar">
+      <div className="toolbar" data-reveal>
         <Search size={16} />
         <input
           placeholder="Search notes, staff or equipment"
@@ -153,7 +153,7 @@ export function Logs() {
           {error}
         </p>
       )}
-      <section className="card">
+      <section className="card" data-reveal aria-busy={loading}>
         <div className="table-wrap">
           <table>
             <thead>
@@ -219,13 +219,15 @@ export function Logs() {
             <Empty text="No matching records on this page. Adjust filters or load the next page." />
           )
         )}
-        <div className="card-pad row between">
+        <div className="card-pad row between" data-reveal>
           <small>
             {entries.length} matching records · filters apply to this page
           </small>
           {cursor && (
             <button
               className="btn"
+              data-spotlight
+              disabled={loading}
               onClick={async () => {
                 setLoading(true);
                 try {
@@ -245,7 +247,7 @@ export function Logs() {
                 }
               }}
             >
-              Next 50 records →
+              {loading ? "Loading records..." : "Next 50 records \u2192"}
             </button>
           )}
         </div>
@@ -290,7 +292,7 @@ export function Logs() {
             <h2>Amendment history</h2>
             {detail.amendments.length ? (
               detail.amendments.map((a) => (
-                <div className="notice" key={a.id}>
+                <div className="notice" key={a.id} data-reveal>
                   <strong>{a.value}</strong>
                   <p>{a.reason}</p>
                   <small>

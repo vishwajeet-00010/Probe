@@ -1,6 +1,7 @@
 "use client";
 import { useApp } from "../app-provider";
 import { Heading } from "./heading";
+import "@/styles/records-motion.css";
 export function AuditLog() {
   const { state } = useApp();
   return (
@@ -9,7 +10,7 @@ export function AuditLog() {
         title="Audit log"
         description="A record of who changed what, and when."
       />
-      <div className="card table-wrap">
+      <div className="card table-wrap" data-reveal>
         <table>
           <thead>
             <tr>
@@ -30,7 +31,7 @@ export function AuditLog() {
                 <td>{e.action}</td>
                 <td>{e.entity.slice(0, 12)}</td>
                 <td>
-                  <details>
+                  <details className="audit-change">
                     <summary>View change</summary>
                     <pre style={{ whiteSpace: "pre-wrap", maxWidth: 400 }}>
                       Before: {e.oldValue}

@@ -6,6 +6,7 @@ import { Check } from "lucide-react";
 import { Field } from "../ui";
 import { ActionForm } from "../forms";
 import { Heading } from "./heading";
+import "@/styles/management-motion.css";
 import { exportEntriesCsv } from "@/lib/data";
 import { billingConfigured, managementUrl, purchasePlan } from "@/lib/billing";
 export function SettingsPage({ section = "business" }: { section?: string }) {
@@ -25,9 +26,11 @@ export function SettingsPage({ section = "business" }: { section?: string }) {
           View audit log
         </Link>
       </Heading>
-      <nav className="tabs">
+      <nav className="tabs" aria-label="Settings">
         {["Business", "Limits", "Notifications", "Billing"].map((t) => (
           <Link
+            aria-current={section === t.toLowerCase() ? "page" : undefined}
+            data-spotlight
             className={`tab ${section === t.toLowerCase() ? "active" : ""}`}
             href={`/app/settings/${t.toLowerCase()}`}
             key={t}
@@ -40,6 +43,7 @@ export function SettingsPage({ section = "business" }: { section?: string }) {
         <div className="stack">
           <form
             className="card card-pad stack"
+            data-reveal
             style={{ maxWidth: 780 }}
             onSubmit={async (e) => {
               e.preventDefault();
@@ -96,7 +100,7 @@ export function SettingsPage({ section = "business" }: { section?: string }) {
               Save business details
             </button>
           </form>
-          <div className="card card-pad">
+          <div className="card card-pad" data-reveal>
             <h2>Your data stays yours</h2>
             <p className="muted" style={{ margin: "10px 0" }}>
               Historical records and exports remain accessible after downgrade
@@ -141,9 +145,19 @@ export function SettingsPage({ section = "business" }: { section?: string }) {
       )}
       {section === "limits" && (
         <div className="card">
+          {!state.equipment.length && (
+            <div className="card-pad row between" data-reveal>
+              <p className="muted">Add equipment to set temperature limits.</p>
+              <Link className="btn" href="/app/equipment" data-spotlight>
+                View equipment
+              </Link>
+            </div>
+          )}
           {state.equipment.map((e) => (
             <div
               key={e.id}
+              data-spotlight
+              data-reveal
               className="card-pad row between"
               style={{ borderBottom: "1px solid var(--line)" }}
             >
@@ -167,6 +181,7 @@ export function SettingsPage({ section = "business" }: { section?: string }) {
       {section === "notifications" && (
         <form
           className="card card-pad stack"
+          data-reveal
           onSubmit={async (e) => {
             e.preventDefault();
             const f = new FormData(e.currentTarget);
@@ -182,7 +197,7 @@ export function SettingsPage({ section = "business" }: { section?: string }) {
           }}
         >
           <h2>Notification preferences</h2>
-          <label className="check-label">
+          <label className="check-label alert-preference">
             <input
               type="checkbox"
               name="email"
@@ -194,7 +209,7 @@ export function SettingsPage({ section = "business" }: { section?: string }) {
             />
             Email alerts
           </label>
-          <label className="check-label">
+          <label className="check-label alert-preference">
             <input
               type="checkbox"
               name="push"
@@ -331,7 +346,12 @@ function Billing() {
             ],
           },
         ].map((p) => (
-          <div key={p.name} className="card card-pad stack">
+          <div
+            key={p.name}
+            className="card card-pad stack"
+            data-reveal
+            data-spotlight
+          >
             <h2>{p.name}</h2>
             <p className="muted">{p.description}</p>
             {p.features.map((f) => (

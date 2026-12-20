@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { LoaderCircle } from "lucide-react";
 import { useApp } from "./app-provider";
 import { Field, Modal } from "./ui";
 export type FormField = {
@@ -92,8 +93,15 @@ export function ActionForm({
           <button type="button" className="btn" onClick={onClose}>
             Cancel
           </button>
-          <button className="btn primary" disabled={busy}>
-            {busy ? "Saving…" : submitLabel}
+          <button className="btn primary" disabled={busy} aria-busy={busy}>
+            {busy ? (
+              <>
+                <LoaderCircle size={15} aria-hidden="true" />
+                Saving…
+              </>
+            ) : (
+              submitLabel
+            )}
           </button>
         </div>
       </form>

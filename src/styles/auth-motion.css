@@ -1,0 +1,147 @@
+/* Keep the controls still. Only the two decorative layers follow the pointer. */
+.auth-page .auth-aside {
+  align-items: flex-start;
+  gap: 28px;
+  padding: clamp(32px, 4.5vw, 72px);
+}
+
+.auth-produce {
+  position: relative;
+  align-self: center;
+  width: min(80%, 36svh, 340px);
+  aspect-ratio: 680 / 529;
+  pointer-events: none;
+}
+
+.auth-produce::before,
+.auth-produce::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: center / contain no-repeat url("/studio/harvest-sm.webp");
+  filter: drop-shadow(0 15px 12px #16412a26);
+}
+
+.auth-produce::after {
+  inset: auto -7% 1% auto;
+  width: 30%;
+  aspect-ratio: 1;
+  background-image: url("/studio/orange.webp");
+  rotate: 14deg;
+}
+
+.auth-form :is(form > label, .auth-password label):focus-within,
+.auth-form .login-email:focus-within > label,
+.auth-form .auth-password:has(input:valid) small {
+  color: var(--green);
+}
+
+.auth-form input:not([type="checkbox"]):focus {
+  border-color: var(--green);
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.auth-password small {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.auth-password small svg {
+  order: 1;
+  opacity: 0;
+}
+
+.auth-password:has(input:valid) small svg {
+  opacity: 1;
+}
+
+.auth-form .btn[aria-busy="true"] {
+  opacity: 1;
+  cursor: progress;
+}
+
+.auth-form .btn.primary {
+  --spot-color: #b5ffe1;
+}
+
+.auth-form .btn.primary:enabled:is(:hover, :focus-visible) {
+  background: #075c40;
+}
+
+.auth-form a {
+  text-decoration: underline transparent;
+  text-underline-offset: 3px;
+}
+
+.auth-form a:is(:hover, :focus-visible) {
+  text-decoration-color: currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-form :is(label, small, a, .email-menu button) {
+    transition:
+      color 150ms,
+      background-color 150ms,
+      text-decoration-color 150ms;
+  }
+
+  .auth-password small svg,
+  .auth-form .primary svg {
+    transition:
+      opacity 180ms,
+      translate 180ms;
+  }
+
+  .auth-form .primary:enabled:focus-visible svg {
+    translate: 4px;
+  }
+
+  .auth-form .btn[aria-busy="true"] svg {
+    animation: auth-pending 850ms linear infinite;
+  }
+
+  .auth-form :is(.email-menu, .error, .notice) {
+    animation: auth-feedback 170ms ease-out;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .auth-produce::before,
+  .auth-produce::after {
+    transition:
+      translate 340ms ease-out,
+      rotate 340ms ease-out;
+  }
+
+  .auth-aside:hover .auth-produce::before {
+    translate: calc((var(--probe-x, 0.5) - 0.5) * 22px)
+      calc((var(--probe-y, 0.5) - 0.5) * 16px);
+    rotate: calc((var(--probe-x, 0.5) - 0.5) * 7deg);
+  }
+
+  .auth-aside:hover .auth-produce::after {
+    translate: calc((var(--probe-x, 0.5) - 0.5) * -40px)
+      calc((var(--probe-y, 0.5) - 0.5) * -28px);
+    rotate: calc(var(--probe-x, 0.5) * 28deg);
+  }
+
+  .auth-form .primary:enabled:hover svg {
+    translate: 4px;
+  }
+}
+
+@keyframes auth-pending {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes auth-feedback {
+  from {
+    opacity: 0;
+    translate: 0 -5px;
+  }
+}
