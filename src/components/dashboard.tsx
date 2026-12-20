@@ -332,7 +332,12 @@ export function Dashboard() {
         </div>
       </div>
       <aside className="dashboard-side" aria-label="Schedule and activity">
-        <Schedule now={now} key={site} items={siteItems} capture={setCapture} />
+        <Schedule
+          now={now}
+          key={`schedule:${site}`}
+          items={siteItems}
+          capture={setCapture}
+        />
         <section className="card dashboard-team-panel" data-reveal>
           <div className="card-head">
             <div>
@@ -360,7 +365,7 @@ export function Dashboard() {
           </div>
         </section>
 
-        <Outcomes key={site} entries={entries} now={now} />
+        <Outcomes key={`outcomes:${site}`} entries={entries} now={now} />
 
         <section className="card" data-reveal>
           <div className="card-head">

@@ -119,7 +119,36 @@ test("local Firebase owner creates a business and logs an excursion", async ({
   await field.click();
   await expect(suggestion).toHaveCount(0);
   await secret.fill(password);
+  // A final dashboard assertion alone would miss transient sign-in panels.
+  const loadingCopy = await page.evaluateHandle(() => {
+    const messages: string[] = [];
+    const observer = new MutationObserver((records) => {
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          const text = node.textContent ?? "";
+          if (
+            /Opening your workspace|Checking your account|Loading your records/.test(
+              text,
+            )
+          )
+            messages.push(text);
+        }
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    return { messages, observer };
+  });
   await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Today at a glance" }),
+  ).toBeVisible();
+  expect(
+    await loadingCopy.evaluate(({ messages, observer }) => {
+      observer.disconnect();
+      return messages;
+    }),
+  ).toEqual([]);
+  await loadingCopy.dispose();
   await signOut();
   await page.reload();
   await field.click();

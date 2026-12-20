@@ -54,6 +54,7 @@ export function AuthForm({
     setPending(type);
     setError("");
     try {
+      router.prefetch("/app/dashboard");
       const result = await signInWithPopup(
         clientAuth(),
         type === "google"
@@ -136,6 +137,7 @@ export function AuthForm({
                   rememberEmail(result.user.email, remember);
                   router.push("/app/dashboard");
                 } else {
+                  router.prefetch("/app/dashboard");
                   const result = await signInWithEmailAndPassword(
                     auth,
                     email,

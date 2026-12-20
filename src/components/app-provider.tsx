@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { Actor, State } from "@/types/domain";
 import { executeCommand, subscribeState } from "@/lib/data";
 import { entitledPlan, type Plan } from "@/lib/billing";
+import { WorkspaceLoading } from "./ui";
 type Context = {
   now: number;
   state: State;
@@ -77,12 +78,7 @@ export function AppProvider({
         <p className="muted">{error}</p>
       </main>
     );
-  if (!state)
-    return (
-      <main id="main" className="marketing-main">
-        <p className="muted">Loading your records…</p>
-      </main>
-    );
+  if (!state) return <WorkspaceLoading />;
   // The stored plan is always "Free"; the RevenueCat entitlement is overlaid here.
   const view: State = {
     ...state,

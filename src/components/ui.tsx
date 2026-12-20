@@ -1,7 +1,22 @@
 "use client";
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { Check, Clock3, TriangleAlert, X } from "lucide-react";
+import { Check, Clock3, LoaderCircle, TriangleAlert, X } from "lucide-react";
+export function WorkspaceLoading() {
+  return (
+    <main id="main" className="grid min-h-dvh place-items-center">
+      <div role="status" aria-label="Loading workspace">
+        <LoaderCircle
+          aria-hidden
+          size={28}
+          color="var(--green)"
+          className="motion-safe:animate-spin"
+        />
+      </div>
+    </main>
+  );
+}
+
 export function Brand() {
   return (
     <Link href="/" className="brand" aria-label="Probe home">

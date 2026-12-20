@@ -101,7 +101,7 @@ export function useSequence(
       if (cancelled || compact() || current !== version) return;
       gsap.registerPlugin(ScrollTrigger);
       const lenis = new Lenis({
-        lerp: 0.145,
+        lerp: 0.22,
         anchors: { offset: -80 },
         smoothWheel: true,
       });
@@ -116,7 +116,8 @@ export function useSequence(
               trigger: challenges,
               start: "top bottom",
               end: "top top",
-              scrub: 0.35,
+              // The fridge also eases its camera and door toward the rig.
+              scrub: 0.18,
             },
             onUpdate: draw,
           })

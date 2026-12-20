@@ -21,7 +21,7 @@ import {
   type Session,
 } from "@/lib/data";
 import type { Actor } from "@/types/domain";
-import { Brand, Field } from "./ui";
+import { Brand, Field, WorkspaceLoading } from "./ui";
 
 /** Client-side gate for /app: Firebase Auth session -> organization membership. */
 export function AuthGate({
@@ -75,12 +75,7 @@ export function AuthGate({
         <p className="error">{error}</p>
       </Panel>
     );
-  if (session === "loading")
-    return (
-      <Panel title="Opening your workspace…">
-        <p className="muted">Checking your account.</p>
-      </Panel>
-    );
+  if (session === "loading") return <WorkspaceLoading />;
   if (session.status === "ready") {
     if (session.actor.role === "Staff")
       return (
