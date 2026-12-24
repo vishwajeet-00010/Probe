@@ -8,7 +8,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <AuthGate>
       {(actor) => (
-        <AppProvider actor={actor}>
+        <AppProvider key={actor.organizationId} actor={actor}>
           <Shell>{children}</Shell>
         </AppProvider>
       )}

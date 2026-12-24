@@ -55,7 +55,7 @@ describe("Firestore codec", () => {
     const org = organizationFromDoc({
       id: "o",
       createdAt: ts("2026-01-01T00:00:00.000Z"),
-      plan: "Group",
+      plan: "Pro",
     });
     expect(org.trialEndsAt).toBe("2026-01-15T00:00:00.000Z");
     expect(org.plan).toBe("Free");
@@ -127,7 +127,7 @@ describe("command diff to Firestore writes", () => {
   it("updates only changed organization fields and never the plan", () => {
     const before = seedState("org-a");
     const after = structuredClone(before);
-    after.organization.plan = "Group";
+    after.organization.plan = "Pro";
     applyCommand(after, owner, {
       action: "account.delete-request",
       confirmation: "DELETE",

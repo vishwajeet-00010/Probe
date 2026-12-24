@@ -2,20 +2,31 @@
 /**
  * Billing via RevenueCat Web Billing (no server of our own). The RevenueCat
  * appUserId is the organizationId, so one Owner purchase covers the whole team
- * on web, iOS and Android. Entitlement identifiers: "pro" and "group".
+ * on web, iOS and Android. Entitlement identifiers: "plus" and "pro".
  *
  * Limitation (documented): Firestore rules cannot see RevenueCat, so plan
  * limits are enforced in the apps. Move to Blaze + the RevenueCat Firebase
  * extension to enforce them in security rules.
  */
-import { ErrorCode, Purchases, PurchasesError } from "@revenuecat/purchases-js";
+import {
+  ErrorCode,
+  Purchases,
+  PurchasesError,
+  type CustomerInfo,
+  type Package,
+} from "@revenuecat/purchases-js";
 
-export type Plan = "Free" | "Pro" | "Group";
-const apiKey = () => process.env.NEXT_PUBLIC_REVENUECAT_WEB_API_KEY ?? "";
+import { paidPlans, type PaidPlan, type Plan } from "./plans";
+export type { PaidPlan, Plan } from "./plans";
+export type Catalog = Partial<Record<PaidPlan, Package>>;
+const apiKey = () => process.env.PROBE_BILLING_PUBLIC_KEY ?? "";
 
 export const billingConfigured = () => Boolean(apiKey());
+export const testStore = () => apiKey().startsWith("test_");
 
 async function purchases(organizationId: string) {
+  if (!billingConfigured() || !organizationId.trim())
+    throw new Error("Billing needs a configured store and a workspace.");
   if (!Purchases.isConfigured())
     return Purchases.configure({ apiKey: apiKey(), appUserId: organizationId });
   const shared = Purchases.getSharedInstance();
@@ -24,37 +35,91 @@ async function purchases(organizationId: string) {
   return shared;
 }
 
-export async function entitledPlan(organizationId: string): Promise<Plan> {
-  if (!billingConfigured()) return "Free";
-  const info = await (await purchases(organizationId)).getCustomerInfo();
-  if ("group" in info.entitlements.active) return "Group";
-  if ("pro" in info.entitlements.active) return "Pro";
+function planFrom(info: CustomerInfo): Plan {
+  const active = info.entitlements.active;
+  for (const plan of ["Pro", "Plus"] as const) {
+    const entitlement = active[plan.toLowerCase()];
+    if (
+      entitlement &&
+      (process.env.NODE_ENV !== "production" || !entitlement.isSandbox)
+    )
+      return plan;
+  }
   return "Free";
 }
 
-/** Opens RevenueCat's hosted checkout for the "pro" or "group" offering. */
+export async function entitledPlan(organizationId: string): Promise<Plan> {
+  if (!billingConfigured()) return "Free";
+  return planFrom(await (await purchases(organizationId)).getCustomerInfo());
+}
+
+function matchesPlan(plan: (typeof paidPlans)[number], pkg: Package) {
+  const product = pkg.product;
+  return (
+    product.presentedOfferingContext.offeringIdentifier === plan.id &&
+    product.normalPeriodDuration === plan.period &&
+    product.currentPrice.currency === "USD" &&
+    product.currentPrice.amountMicros === plan.cents * 10_000
+  );
+}
+
+/** Never substitute the current offering for a missing plan. */
+export async function loadCatalog(organizationId: string): Promise<Catalog> {
+  if (!billingConfigured()) return {};
+  const sdk = await purchases(organizationId);
+  const offerings = await sdk.getOfferings().catch((error) => {
+    if (
+      testStore() &&
+      error instanceof PurchasesError &&
+      error.errorCode === ErrorCode.ConfigurationError
+    )
+      return null;
+    throw error;
+  });
+  if (!offerings) return {};
+  const catalog: Catalog = {};
+  for (const plan of paidPlans) {
+    const offering = offerings.all[plan.id];
+    if (!offering) continue;
+    const pkg = offering.availablePackages.find((item) =>
+      matchesPlan(plan, item),
+    );
+    if (pkg) catalog[plan.name] = pkg;
+  }
+  return catalog;
+}
+
+/** Purchase the exact package whose price was shown to the owner. */
 export async function purchasePlan(
   organizationId: string,
-  plan: Exclude<Plan, "Free">,
+  plan: PaidPlan,
+  rcPackage: Package,
   email?: string,
-) {
-  if (!billingConfigured())
-    throw new Error("Billing is not configured for this environment.");
+): Promise<Plan | null> {
+  const selected = paidPlans.find((item) => item.name === plan);
+  if (!selected || !matchesPlan(selected, rcPackage))
+    throw new Error("This package does not match the selected plan.");
   const p = await purchases(organizationId);
-  const offerings = await p.getOfferings();
-  const offering = offerings.all[plan.toLowerCase()] ?? offerings.current;
-  const rcPackage = offering?.availablePackages[0];
-  if (!rcPackage)
-    throw new Error(`No ${plan} offering is configured in RevenueCat.`);
   try {
-    await p.purchase({ rcPackage, customerEmail: email });
-    return true;
+    const { customerInfo } = await p.purchase({
+      rcPackage,
+      customerEmail: testStore() ? undefined : email,
+    });
+    const confirmed = planFrom(customerInfo);
+    if (
+      !customerInfo.entitlements.active[plan.toLowerCase()] ||
+      confirmed === "Free"
+    )
+      throw new Error(
+        "Purchase received. Access is pending. Refresh your plan before trying again.",
+      );
+    return confirmed;
   } catch (e) {
     if (
       e instanceof PurchasesError &&
       e.errorCode === ErrorCode.UserCancelledError
     )
-      return false;
+      return null;
     throw e;
   }
 }

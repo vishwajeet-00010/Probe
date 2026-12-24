@@ -26,13 +26,27 @@ Indexes take a few minutes to build; queries that need them fail until they fini
 
 ## 2. RevenueCat (billing)
 
-1. Create a RevenueCat project. Add apps: **Web Billing** (connect your Stripe account in
-   RevenueCat — Stripe is used _by RevenueCat_, not by Probe), plus App Store / Play Store apps.
-2. Entitlements: `pro`, `group`. Offerings with identifiers `pro` and `group`, each with one package.
-3. Put the Web Billing public key in `NEXT_PUBLIC_REVENUECAT_WEB_API_KEY`; mobile keys go in the
-   Flutter app's config.
-4. Probe sets RevenueCat `appUserId = organizationId`, so a purchase on any platform unlocks
-   the whole team everywhere.
+### Test subscriptions locally
+
+1. Use two RevenueCat Test Store subscriptions. Set Plus to $4.99 USD per month
+   with offering and entitlement `plus`. Set Pro to $49.99 USD per year with
+   offering and entitlement `pro`. Use the Monthly and Annual packages respectively.
+   Probe checks the offering, billing period and price before checkout.
+2. Set `NEXT_PUBLIC_REVENUECAT_WEB_API_KEY` to the public Test Store SDK key
+   (`test_...`) in `.env.development.local` or `.env.local`. Restart the dev server.
+3. Run `npm run emulators` and `npm run dev:local` in separate terminals. Create
+   a sample owner account at http://127.0.0.1:3000/signup. Open **Settings → Billing**
+   and confirm the Test Store notice. Use **Test Plus** or **Test Pro** to simulate
+   a purchase. The Firebase services are local but the SDK contacts RevenueCat
+   using the sample workspace ID. No Stripe account or real payment is needed.
+
+### Live billing
+
+Use the provider's public web SDK key in `.env.production.local` and rebuild.
+Hosting exports disable checkout for empty or Test Store keys. Test purchases
+do not grant production access. Never put a secret key in a public variable.
+The web app uses the organization ID as the RevenueCat App User ID. A separate
+Flutter client must use that same ID and the appropriate platform SDK key.
 
 Plan limits are enforced in the apps (rules cannot see RevenueCat). If you later move to
 Blaze, install the RevenueCat Firebase extension and add rule checks.

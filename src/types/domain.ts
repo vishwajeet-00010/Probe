@@ -1,3 +1,5 @@
+import type { Plan } from "@/lib/plans";
+
 export type Role = "Owner" | "Manager" | "Staff";
 export type EntryType =
   "Temperature" | "Checklist" | "Delivery" | "Cleaning" | "Corrective action";
@@ -20,7 +22,7 @@ export interface Organization {
   ownerId: string;
   createdAt: string;
   /** Stored as "Free"; the client overlays the RevenueCat entitlement. */
-  plan: "Free" | "Pro" | "Group";
+  plan: Plan;
   /** Derived on read: createdAt + 14 days (not stored). */
   trialEndsAt: string;
   deletionRequestedAt?: string;

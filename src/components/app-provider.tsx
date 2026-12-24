@@ -2,12 +2,20 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { Actor, State } from "@/types/domain";
 import { executeCommand, subscribeState } from "@/lib/data";
-import { entitledPlan, type Plan } from "@/lib/billing";
+import type { Package } from "@revenuecat/purchases-js";
+import {
+  entitledPlan,
+  purchasePlan,
+  type PaidPlan,
+  type Plan,
+} from "@/lib/billing";
+import { authorize } from "@/lib/permissions";
 import { WorkspaceLoading } from "./ui";
 type Context = {
   now: number;
   state: State;
   actor: Actor;
+  buyPlan: (plan: PaidPlan, pkg: Package) => Promise<void>;
   site: string;
   setSite: (id: string) => void;
   search: string;
@@ -35,7 +43,8 @@ export function AppProvider({
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState(""),
     [now] = useState(() => Date.now()),
-    latest = useRef<State | null>(null);
+    latest = useRef<State | null>(null),
+    planRequest = useRef(0);
   useEffect(
     () =>
       subscribeState(
@@ -50,9 +59,14 @@ export function AppProvider({
     [actor],
   );
   useEffect(() => {
+    const request = ++planRequest.current;
     entitledPlan(actor.organizationId)
-      .then(setPlan)
-      .catch(() => setPlan("Free"));
+      .then((current) => {
+        if (request === planRequest.current) setPlan(current);
+      })
+      .catch(() => {
+        // Keep the current plan if RevenueCat is temporarily offline.
+      });
   }, [actor.organizationId]);
   const toast = (s: string) => {
     setMessage(s);
@@ -90,6 +104,21 @@ export function AppProvider({
         now,
         state: view,
         actor,
+        buyPlan: (selected, pkg) =>
+          act(async () => {
+            authorize(actor, "billing");
+            const confirmed = await purchasePlan(
+              actor.organizationId,
+              selected,
+              pkg,
+              actor.email,
+            );
+            if (confirmed) {
+              planRequest.current++;
+              setPlan(confirmed);
+              toast(`${confirmed} is active for your workspace.`);
+            }
+          }, ""),
         site,
         setSite,
         search,

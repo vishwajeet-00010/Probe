@@ -607,7 +607,7 @@ export async function createShare(
   authorize(actor, "share");
   if (effectivePlan(state) === "Free")
     throw new DomainError(
-      "Share links require Pro. Your reports and exports remain available.",
+      "Share links require Plus or Pro. Your reports and exports remain available.",
       403,
     );
   const report = await loadReport(actor, reportId);

@@ -158,8 +158,8 @@ Offline (Flutter): Firestore's local cache queues these batches and syncs later;
 
 - One RevenueCat project, apps: iOS, Android, **Web Billing**.
 - `appUserID` **= organizationId** in every client, so one Owner purchase unlocks the whole team.
-- Entitlements: `pro`, `group`. Effective plan: trial active ⇒ Pro; else `group` ⇒ Group; else `pro` ⇒ Pro; else Free.
-- Free limits (client-enforced): 1 site, 3 active equipment, 2 active members + pending invites; share links require Pro; free reports are watermarked.
+- RevenueCat grants Pro for `pro` and Plus for `plus`. Pro takes priority when both are active. The trial includes Pro access.
+- Free limits (client-enforced): 1 site, 3 active equipment, 2 active members + pending invites; share links require Plus or Pro; free reports are watermarked.
 - Rules cannot see RevenueCat. To enforce plans server-side later, move to Blaze and install the
   RevenueCat Firebase extension (writes entitlements to Firestore / custom claims), then add rule checks.
 

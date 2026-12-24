@@ -1,6 +1,7 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useApp } from "../app-provider";
+import { paidPlans, planFeatures, planPrice } from "@/lib/plans";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { Field } from "../ui";
@@ -8,7 +9,14 @@ import { ActionForm } from "../forms";
 import { Heading } from "./heading";
 import "@/styles/management-motion.css";
 import { exportEntriesCsv } from "@/lib/data";
-import { billingConfigured, managementUrl, purchasePlan } from "@/lib/billing";
+import {
+  billingConfigured,
+  loadCatalog,
+  managementUrl,
+  testStore,
+  type Catalog,
+  type PaidPlan,
+} from "@/lib/billing";
 export function SettingsPage({ section = "business" }: { section?: string }) {
   const { state, actor, run, act, busy } = useApp(),
     [error, setError] = useState(""),
@@ -303,49 +311,69 @@ export function SettingsPage({ section = "business" }: { section?: string }) {
   );
 }
 function Billing() {
-  const { state, actor, act, busy } = useApp();
+  const { state, actor, act, busy, now } = useApp();
+  const [catalog, setCatalog] = useState<Catalog | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, retry] = useState(0);
+  const configured = billingConfigured();
+  const testing = testStore();
+  useEffect(() => {
+    if (!configured) return;
+    let current = true;
+    loadCatalog(actor.organizationId).then(
+      (plans) => {
+        if (current) setCatalog(plans);
+      },
+      () => {
+        if (current) setFailed(true);
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [actor.organizationId, configured, attempt]);
+  const trialEnd = new Date(state.organization.trialEndsAt);
   return (
     <div className="stack">
       <div className="notice">
-        Current plan: {state.organization.plan}. Pro trial ends{" "}
-        {new Date(state.organization.trialEndsAt).toLocaleDateString("en-GB", {
-          timeZone: "UTC",
-        })}
-        . No credit card required.
+        Current plan: {state.organization.plan}.
+        {state.organization.plan === "Free" &&
+          trialEnd.getTime() > now &&
+          ` Pro trial ends ${trialEnd.toLocaleDateString("en-GB", { timeZone: "UTC" })}. No credit card required.`}
       </div>
-      <div className="feature-grid">
-        {[
-          {
-            name: "Free",
-            description: "Build your daily routine",
-            features: [
-              "1 site",
-              "3 equipment",
-              "2 users",
-              "Sample inspection reports",
-            ],
-          },
-          {
-            name: "Pro",
-            description: "For a growing food business",
-            features: [
-              "Per-site pricing",
-              "Unlimited equipment & users",
-              "Inspection packs",
-              "Expiring share links",
-            ],
-          },
-          {
-            name: "Group",
-            description: "A clear view across locations",
-            features: [
-              "3+ sites",
-              "Multi-site architecture",
-              "Shared operations",
-              "Full historical export",
-            ],
-          },
-        ].map((p) => (
+      {testing && (
+        <p className="notice">
+          RevenueCat Test Store · Purchases are simulated. No money will be
+          charged.
+        </p>
+      )}
+      {configured &&
+        (failed ? (
+          <div className="row" role="alert">
+            <p>
+              Couldn’t load subscriptions. Check the store connection and
+              published offerings.
+            </p>
+            <button
+              className="btn"
+              onClick={() => {
+                setFailed(false);
+                retry((n) => n + 1);
+              }}
+            >
+              Retry
+            </button>
+          </div>
+        ) : !catalog ? (
+          <p role="status">Loading subscriptions…</p>
+        ) : testing && (!catalog.Plus || !catalog.Pro) ? (
+          <p className="muted">
+            Check the Plus monthly and Pro yearly packages and prices in
+            RevenueCat.
+          </p>
+        ) : null)}
+      <div className="feature-grid plan-grid">
+        {paidPlans.map((p) => (
           <div
             key={p.name}
             className="card card-pad stack"
@@ -353,56 +381,64 @@ function Billing() {
             data-spotlight
           >
             <h2>{p.name}</h2>
-            <p className="muted">{p.description}</p>
-            {p.features.map((f) => (
+            <strong>{planPrice(p)}</strong>
+            {planFeatures.map((f) => (
               <p className="row" key={f}>
                 <Check size={14} />
                 {f}
               </p>
             ))}
-            {p.name !== "Free" && (
-              <button
-                className="btn primary"
-                disabled={busy || actor.role !== "Owner"}
-                onClick={() =>
-                  act(
-                    () =>
-                      purchasePlan(
-                        actor.organizationId,
-                        p.name as "Pro" | "Group",
-                        actor.email,
-                      ).then((done) => {
-                        if (done) window.location.reload();
-                      }),
-                    "",
-                  ).catch(() => {})
-                }
-              >
-                Choose {p.name}
-              </button>
-            )}
+            {configured && <PlanButton plan={p.name} catalog={catalog} />}
           </div>
         ))}
       </div>
-      <button
-        className="btn"
-        disabled={actor.role !== "Owner"}
-        onClick={() =>
-          act(async () => {
-            const url = await managementUrl(actor.organizationId);
-            if (!url) throw new Error("No active subscription to manage yet.");
-            window.location.assign(url);
-          }, "").catch(() => {})
-        }
-      >
-        Manage subscription & invoices
-      </button>
+      {configured && !testing && (
+        <button
+          className="btn"
+          disabled={busy || actor.role !== "Owner"}
+          onClick={() =>
+            act(async () => {
+              const url = await managementUrl(actor.organizationId);
+              if (!url)
+                throw new Error("No active subscription to manage yet.");
+              window.location.assign(url);
+            }, "").catch(() => {})
+          }
+        >
+          Manage subscription & invoices
+        </button>
+      )}
       <p className="muted">
-        {billingConfigured()
-          ? "Payments are handled securely by RevenueCat. Subscriptions bought in the Probe mobile app apply here too."
-          : "Billing is not configured for this environment."}{" "}
+        {testing
+          ? "Test purchases apply to this workspace only."
+          : configured
+            ? "Payments are handled securely by RevenueCat. Subscriptions bought in the Probe mobile app apply here too."
+            : "Billing is not configured for this environment."}{" "}
         Historical records, reports and export are never locked on downgrade.
       </p>
     </div>
+  );
+}
+
+function PlanButton({
+  plan,
+  catalog,
+}: {
+  plan: PaidPlan;
+  catalog: Catalog | null;
+}) {
+  const { actor, state, buyPlan, busy } = useApp();
+  const pkg = catalog?.[plan];
+  const active = state.organization.plan === plan;
+  if (!pkg)
+    return catalog ? <p className="muted">Currently unavailable</p> : null;
+  return (
+    <button
+      className="btn primary"
+      disabled={active || busy || actor.role !== "Owner"}
+      onClick={() => buyPlan(plan, pkg).catch(() => {})}
+    >
+      {active ? "Current plan" : `${testStore() ? "Test" : "Choose"} ${plan}`}
+    </button>
   );
 }

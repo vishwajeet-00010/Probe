@@ -1,3 +1,4 @@
+import { paidPlans, planFeatures, planPrice } from "@/lib/plans";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -143,40 +144,19 @@ export default async function Page({
             Start with a 14-day Pro trial. No card required.
           </p>
         </div>
-        <div className="feature-grid">
-          {[
-            [
-              "Free",
-              "For getting started",
-              "1 site · 3 equipment · 2 users",
-              "Basic alerts and watermarked reports",
-            ],
-            [
-              "Pro",
-              "For everyday operations",
-              "Per-site pricing · Unlimited users & equipment",
-              "Inspection packs and expiring share links",
-            ],
-            [
-              "Group",
-              "For multiple locations",
-              "3+ sites · Multi-site architecture",
-              "Shared operations and full export",
-            ],
-          ].map(([name, tag, features, more]) => (
+        <div className="feature-grid plan-grid">
+          {paidPlans.map((plan) => (
             <section
               data-reveal
               data-spotlight
               className="card stack"
-              key={name}
+              key={plan.id}
             >
-              <h2 style={{ fontSize: 26 }}>{name}</h2>
-              <p className="muted">{tag}</p>
-              <h3>
-                {name === "Free" ? "Free" : "Pricing configured by operator"}
-              </h3>
-              <p>{features}</p>
-              <p>{more}</p>
+              <h2 style={{ fontSize: 26 }}>{plan.name}</h2>
+              <h3>{planPrice(plan)}</h3>
+              {planFeatures.map((feature) => (
+                <p key={feature}>{feature}</p>
+              ))}
               <Link className="btn primary" href="/signup">
                 Start free <ArrowRight size={15} aria-hidden="true" />
               </Link>
